@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4535828275273620848}
   - component: {fileID: 544774262214069758}
   - component: {fileID: 8528188966115796150}
+  - component: {fileID: 6099921887346770537}
   - component: {fileID: 1620740199943283631}
   m_Layer: 0
   m_Name: Adventurer
@@ -105,6 +106,18 @@ MonoBehaviour:
   gripAlongFingers: 0.55
   bladeColor: {r: 0.62, g: 0.6, b: 0.56, a: 1}
   hiltColor: {r: 0.32, g: 0.2, b: 0.12, a: 1}
+--- !u!114 &6099921887346770537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662589618246629598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0aaf7cc20458e354fbe532970363f730, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rpg.Items.PotionAutoUse
 --- !u!114 &1620740199943283631
 MonoBehaviour:
   m_ObjectHideFlags: 0

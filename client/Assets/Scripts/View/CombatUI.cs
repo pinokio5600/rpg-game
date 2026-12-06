@@ -40,6 +40,7 @@ namespace Rpg.View
         public Color levelUpColor = new Color(1f, 0.9f, 0.3f);
         public Color goldColor = new Color(1f, 0.8f, 0.2f);
         public Color noticeColor = Color.white;
+        public Color healColor = new Color(0.4f, 1f, 0.45f);
 
         class Bar
         {
@@ -101,6 +102,7 @@ namespace Rpg.View
                 inventory.GoldGained += OnGoldGained;
                 inventory.ItemGained += OnItemGained;
                 inventory.Notice += OnNotice;
+                inventory.ItemUsed += OnItemUsed;
             }
             progress = FindAnyObjectByType<PlayerProgress>();
             if (progress != null)
@@ -121,6 +123,7 @@ namespace Rpg.View
                 inventory.GoldGained -= OnGoldGained;
                 inventory.ItemGained -= OnItemGained;
                 inventory.Notice -= OnNotice;
+                inventory.ItemUsed -= OnItemUsed;
             }
             if (progress == null) return;
             progress.ExpGained -= OnExpGained;
@@ -265,6 +268,15 @@ namespace Rpg.View
         void OnGoldGained(int amount) => PlayerPopup($"+{amount} 골드", goldColor);
         void OnItemGained(ItemDef def, int count) => PlayerPopup($"{def.displayName} +{count}", Color.Lerp(def.UiColor, Color.white, 0.35f));
         void OnNotice(string message) => PlayerPopup(message, noticeColor);
+
+        /// <summary>물약을 마시면 몸 위에 초록 회복 숫자.</summary>
+        void OnItemUsed(ItemDef def)
+        {
+            if (def.healAmount <= 0f || hunter == null) return;
+            var u = hunter.Self;
+            PopText(u.transform.position + Vector3.up * (u.Stats.height * 0.75f), $"+{def.healAmount:0}", healColor,
+                    1f, numberLifetime, numberRise, Random.Range(-0.2f, 0.2f));
+        }
 
         /// <summary>플레이어 머리 위에 작은 글자. 같은 프레임에 여러 개면 한 줄씩 위로 쌓는다.</summary>
         void PlayerPopup(string message, Color color)

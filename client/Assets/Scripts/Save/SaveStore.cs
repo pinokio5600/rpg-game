@@ -10,7 +10,7 @@ namespace Rpg.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 3; // 2: 골드·아이템, 3: 착용 장비
+        public const int CurrentVersion = 4; // 2: 골드·아이템, 3: 착용 장비, 4: 물약 자동 사용
 
         public int version = CurrentVersion;
         public int level = 1;
@@ -19,6 +19,7 @@ namespace Rpg.Save
         public long gold;
         public List<ItemStack> items = new List<ItemStack>();
         public List<EquipEntry> equipped = new List<EquipEntry>();
+        public bool autoPotion;
         public string savedAt; // 마지막 저장 시각 (UTC, 확인용)
     }
 

@@ -45,6 +45,15 @@ namespace Rpg.Data
         public float[] hitTimes;
     }
 
+    /// <summary>물약 자동 사용: HP 가 hpPercent% 아래면 itemId 를 마신다. 한 번 마시면 cooldown 초 동안 다시 못 마심.</summary>
+    [Serializable]
+    public class AutoPotionSettings
+    {
+        public string itemId = "potion_red";
+        public float hpPercent = 50f;
+        public float cooldown = 1f;
+    }
+
     /// <summary>드랍표 한 줄: chance(0~1) 확률로 min~max 개.</summary>
     [Serializable]
     public class DropEntry
@@ -92,6 +101,7 @@ namespace Rpg.Data
         public UnitStats player;
         public UnitStats[] monsters;
         public ProgressionSettings progression;
+        public AutoPotionSettings autoPotion;
         public SpawnSettings spawn;
 
         public UnitStats FindMonster(string id) => Array.Find(monsters, m => m.id == id);

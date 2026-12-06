@@ -212,6 +212,7 @@ namespace Rpg.EditorTools
                 root.AddComponent<PlayerProgress>();
                 root.AddComponent<Rpg.Items.PlayerInventory>();
                 root.AddComponent<WeaponVisual>();
+                root.AddComponent<Rpg.Items.PotionAutoUse>();
                 root.AddComponent<Rpg.Save.PlayerSave>();
             }
             else root.AddComponent<MonsterAI>();
@@ -438,6 +439,8 @@ namespace Rpg.EditorTools
             new GameObject("InventoryUI").AddComponent<InventoryUI>();
             // 왼쪽 위 상태창 (레벨, 공격력·공속, HP·MP)
             new GameObject("PlayerStatusUI").AddComponent<PlayerStatusUI>();
+            // 물약 칸 (AUTO 왼쪽)
+            new GameObject("PotionSlotUI").AddComponent<PotionSlotUI>();
             // 자동사냥 버튼 (가방 왼쪽)
             new GameObject("AutoHuntButton").AddComponent<AutoHuntButton>();
 

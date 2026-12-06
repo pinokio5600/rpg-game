@@ -19,6 +19,7 @@ namespace Rpg.Save
         PlayerProgress progress;
         PlayerAutoHunt hunter;
         PlayerInventory inventory;
+        PotionAutoUse potion;
         bool loaded, dirty;
         float nextSaveTime;
 
@@ -27,6 +28,7 @@ namespace Rpg.Save
             progress = GetComponent<PlayerProgress>();
             hunter = GetComponent<PlayerAutoHunt>();
             inventory = GetComponent<PlayerInventory>();
+            potion = GetComponent<PotionAutoUse>(); // 없을 수도 있음 (세팅 메뉴를 다시 돌리기 전 프리팹)
         }
 
         void Start()
@@ -35,6 +37,7 @@ namespace Rpg.Save
             progress.Restore(data.level, data.exp);
             hunter.RestoreKills(data.kills);
             inventory.Restore(data.gold, data.items, data.equipped);
+            if (potion != null) potion.Restore(data.autoPotion);
             loaded = true;
             dirty = false; // 불러오면서 생긴 변경은 저장할 필요 없음
             Debug.Log($"[Save] 불러옴: Lv {data.level}, EXP {data.exp}, Kills {data.kills}, Gold {data.gold}, 아이템 {data.items.Count}칸  ({SaveStore.FilePath})");
@@ -45,6 +48,7 @@ namespace Rpg.Save
             progress.ExpGained += MarkDirty;
             progress.LeveledUp += MarkDirty;
             inventory.Changed += OnInventoryChanged;
+            if (potion != null) potion.Changed += OnInventoryChanged;
             Unit.AnyDied += OnAnyDied;
         }
 
@@ -53,6 +57,7 @@ namespace Rpg.Save
             progress.ExpGained -= MarkDirty;
             progress.LeveledUp -= MarkDirty;
             inventory.Changed -= OnInventoryChanged;
+            if (potion != null) potion.Changed -= OnInventoryChanged;
             Unit.AnyDied -= OnAnyDied;
             SaveIfDirty(); // 플레이 종료·씬 전환
         }
@@ -91,6 +96,7 @@ namespace Rpg.Save
                 gold = inventory.Gold,
                 items = inventory.Snapshot(),
                 equipped = inventory.SnapshotEquipped(),
+                autoPotion = potion != null && potion.AutoEnabled,
             });
         }
     }

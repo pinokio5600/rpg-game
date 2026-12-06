@@ -24,6 +24,10 @@ namespace Rpg.Items
         public event Action<int> GoldGained;        // 주운 골드
         public event Action<ItemDef, int> ItemGained; // 주운 아이템, 개수
         public event Action<string> Notice;         // 알림 ("가방이 가득 찼습니다" 등)
+        public event Action<ItemDef> ItemUsed;      // 소모품을 썼음 (회복 숫자 표시 등)
+
+        /// <summary>알림을 띄운다 (다른 기능이 가방 알림 줄을 같이 쓸 때).</summary>
+        public void RaiseNotice(string message) => Notice?.Invoke(message);
 
         readonly List<ItemStack> items = new List<ItemStack>();
         readonly Dictionary<string, string> equipped = new Dictionary<string, string>();
@@ -210,6 +214,7 @@ namespace Rpg.Items
             }
             if (def.healAmount > 0f) self.Heal(def.healAmount);
             Remove(itemId, 1);
+            ItemUsed?.Invoke(def);
             return true;
         }
 

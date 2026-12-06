@@ -75,6 +75,11 @@
     "attackPerLevel": 3,
     "fullHealOnLevelUp": true
   },
+  "autoPotion": {
+    "itemId": "potion_red",
+    "hpPercent": 50,
+    "cooldown": 1.0
+  },
   "spawn": {
     "monsterId": "goblin",
     "count": 5,

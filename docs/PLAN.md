@@ -139,6 +139,7 @@
   - 드랍·가방: 몬스터 드랍표(`units.json` goldMin/goldMax/drops) → `DropTable.Roll`(서버 연동 때 서버가 결정) → 자동 줍기로 `Items/PlayerInventory`(30칸, maxStack까지 쌓임). 아이템 정의는 `Resources/Data/items.json`. 가방 화면 `View/InventoryUI`. 아이콘은 `Resources/Icons/{아이템id}.png`를 넣으면 자동 사용(없으면 색 네모+이름 두 글자). 아이템 종류가 정해지면 ComfyUI로 같은 그림체로 한 번에 생성 예정. 저장 버전 2에 골드·아이템 포함
   - 장비: 아이템 `slot`(지금은 weapon만, `EquipSlots.All`에 추가해 확장). 착용하면 가방에서 빠지고 `Unit.AttackBonus`에 더해짐(최종 공격력 = 데이터+레벨 + 장비). 저장 버전 3에 착용 장비 포함. 무기 종류(`weaponType`)별 공격 동작·타이밍은 units.json `weaponAttacks`(sword: Mixamo 한손검 1.5초, 타격 0.6초). 손의 무기는 `View/WeaponVisual`: `Resources/Weapons/{아이템id}.prefab`(기준점=손잡이 가운데, 날=+Y, m 단위)이 있으면 그 모델, 없으면 상자로 만든 임시 칼. 무기 모델이 생기면 같은 모델을 찍어 가방 아이콘으로도 쓸 예정(모양 통일). 아이콘은 모두 Blender 로우폴리 렌더(같은 조명: `tools/blender/icon_common.py`): 아이템 `make_item_icons.py`(물약·고블린 귀), 무기 `make_<무기>.py`(모델+아이콘), 버튼 `make_ui_icons.py`(가방 → `Resources/UI/`)
   - 왼쪽 위 상태창 `View/PlayerStatusUI`: 레벨 동그라미 + [공격력·공속] / HP바 / MP바. MP는 `maxMp`·`mpRegen`(레벨당 `mpPerLevel`·`mpRegenPerLevel`), 스킬 생기면 `Unit.UseMp`로 사용
+  - 물약: `Items/PotionAutoUse`(직접 마시기 + 자동 사용, 수치는 units.json `autoPotion`: HP 50% 이하, 1초 간격). 물약 칸 `View/PotionSlotUI`(AUTO 왼쪽, 누르면 마심, [A]로 자동 켜고 끔, 대기 시간 둥근 그림자). 자동 사용 여부는 저장 버전 4
   - 화면 버튼: 오른쪽 아래 [AUTO](`View/AutoHuntButton`, 켜지면 금색 + 빛 고리 회전, 그림은 `View/UiSprites`가 코드로 생성) + [가방]. 버튼 영역은 `View/UiBlockers`에 등록해 바닥 터치 이동과 겹치지 않게
   - 처치 수는 `Unit.AnyDied(죽은 쪽, 때린 쪽)` 정적 이벤트로 셈 (경험치도 여기에 붙일 예정)
 - [ ] **다음**: Unity에서 메뉴 실행 → 플레이로 동작 확인 (모델 방향·크기·애니메이션 확인)
