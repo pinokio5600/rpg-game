@@ -106,9 +106,21 @@ namespace Rpg.View
             // [가방] 버튼: 오른쪽 아래 (경험치 바 위)
             bagButton = NewRect("BagButton", go.transform);
             SetAnchor(bagButton, new Vector2(1f, 0f), new Vector2(1f, 0f));
-            bagButton.sizeDelta = new Vector2(96f, 72f);
-            bagButton.anchoredPosition = new Vector2(-20f, 32f);
-            MakeButton(bagButton, "가방", 22, Toggle);
+            bagButton.sizeDelta = new Vector2(84f, 84f);
+            bagButton.anchoredPosition = new Vector2(-20f, 28f);
+            var bagLabel = MakeButton(bagButton, "가방", 22, Toggle);
+            var bagIcon = LoadSprite("UI/bag");
+            if (bagIcon != null)
+            {
+                // 그림이 있으면 글자 대신 그림 (Resources/UI/bag.png, tools/blender/make_ui_icons.py 로 생성)
+                bagLabel.gameObject.SetActive(false);
+                var iconRt = NewRect("Icon", bagButton);
+                Stretch(iconRt, 6f);
+                var img = AddImage(iconRt, Color.white);
+                img.sprite = bagIcon;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
 
             // 가방 창: 오른쪽 가운데
             int rows = Mathf.CeilToInt(30 / (float)Columns);
@@ -291,6 +303,15 @@ namespace Rpg.View
             view.count = NewText("Count", slot, "", 14, TextAnchor.LowerRight, Color.white);
             Stretch(view.count.rectTransform, 4f);
             return view;
+        }
+
+        /// <summary>Sprite 로 가져왔든 일반 텍스처로 가져왔든 그림을 읽는다.</summary>
+        static Sprite LoadSprite(string path)
+        {
+            var sprite = Resources.Load<Sprite>(path);
+            if (sprite != null) return sprite;
+            var tex = Resources.Load<Texture2D>(path);
+            return tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f)) : null;
         }
 
         static string Short(string name)
