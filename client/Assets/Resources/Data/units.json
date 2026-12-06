@@ -4,6 +4,8 @@
     "displayName": "Adventurer",
     "maxHp": 500,
     "hpRegen": 4,
+    "maxMp": 100,
+    "mpRegen": 1,
     "attack": 35,
     "attackRange": 1.4,
     "attackSpeed": 1.0,
@@ -68,6 +70,8 @@
     "expExponent": 1.5,
     "hpPerLevel": 25,
     "hpRegenPerLevel": 0.3,
+    "mpPerLevel": 8,
+    "mpRegenPerLevel": 0.1,
     "attackPerLevel": 3,
     "fullHealOnLevelUp": true
   },

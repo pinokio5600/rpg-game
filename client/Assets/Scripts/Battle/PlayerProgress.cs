@@ -76,6 +76,8 @@ namespace Rpg.Battle
             self.Stats.maxHp = baseStats.maxHp + settings.hpPerLevel * n;
             self.Stats.hpRegen = baseStats.hpRegen + settings.hpRegenPerLevel * n;
             self.Stats.attack = baseStats.attack + settings.attackPerLevel * n;
+            self.Stats.maxMp = baseStats.maxMp + settings.mpPerLevel * n;
+            self.Stats.mpRegen = baseStats.mpRegen + settings.mpRegenPerLevel * n;
         }
     }
 }

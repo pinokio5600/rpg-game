@@ -11,6 +11,8 @@ namespace Rpg.Data
         public string displayName;
         public float maxHp;
         public float hpRegen;          // 초당 HP 회복
+        public float maxMp;            // 스킬에 쓰는 MP (0 = MP 없음)
+        public float mpRegen;          // 초당 MP 회복
         public float attack;           // 한 번 맞힐 때 피해
         public float attackRange;      // 공격 거리(m)
         public float attackSpeed = 1f; // 기본 공격 속도 배율 (1 = 동작 원래 속도, 1.2 = 20% 빠름)
@@ -65,6 +67,8 @@ namespace Rpg.Data
         public float expExponent = 1.5f;
         public float hpPerLevel;
         public float hpRegenPerLevel;
+        public float mpPerLevel;
+        public float mpRegenPerLevel;
         public float attackPerLevel;
         public bool fullHealOnLevelUp = true;
 

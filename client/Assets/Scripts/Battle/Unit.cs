@@ -19,6 +19,7 @@ namespace Rpg.Battle
 
         public UnitStats Stats { get; private set; }
         public float Hp { get; private set; }
+        public float Mp { get; private set; }
         public bool IsDead => Stats != null && Hp <= 0f;
         public bool IsBusy => Time.time < lockUntil;
         public bool CanAttack => !IsDead && !IsBusy && Time.time >= nextAttackTime;
@@ -72,6 +73,7 @@ namespace Rpg.Battle
         {
             Stats = stats.Clone();
             Hp = Stats.maxHp;
+            Mp = Stats.maxMp;
             animator = GetComponentInChildren<Animator>();
             if (animator != null) animator.applyRootMotion = false; // 이동은 코드가 맡는다
             SetupAgent();
@@ -120,16 +122,27 @@ namespace Rpg.Battle
             Hp = Mathf.Min(Stats.maxHp, Hp + amount);
         }
 
-        /// <summary>HP를 가득 채운다 (레벨업 등).</summary>
+        /// <summary>HP·MP를 가득 채운다 (레벨업 등).</summary>
         public void RestoreFullHp()
         {
-            if (!IsDead) Hp = Stats.maxHp;
+            if (IsDead) return;
+            Hp = Stats.maxHp;
+            Mp = Stats.maxMp;
+        }
+
+        /// <summary>MP 사용 (스킬). 모자라면 false.</summary>
+        public bool UseMp(float amount)
+        {
+            if (IsDead || Mp < amount) return false;
+            Mp -= amount;
+            return true;
         }
 
         void Update()
         {
             if (Stats == null || IsDead) return;
             if (Stats.hpRegen > 0f) Hp = Mathf.Min(Stats.maxHp, Hp + Stats.hpRegen * Time.deltaTime);
+            if (Stats.mpRegen > 0f) Mp = Mathf.Min(Stats.maxMp, Mp + Stats.mpRegen * Time.deltaTime);
         }
 
         // ---------- 애니메이션 ----------

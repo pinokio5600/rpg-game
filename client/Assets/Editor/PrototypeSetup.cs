@@ -436,6 +436,8 @@ namespace Rpg.EditorTools
             new GameObject("CombatUI").AddComponent<CombatUI>();
             // 가방 (버튼 + 창)
             new GameObject("InventoryUI").AddComponent<InventoryUI>();
+            // 왼쪽 위 상태창 (레벨, 공격력·공속, HP·MP)
+            new GameObject("PlayerStatusUI").AddComponent<PlayerStatusUI>();
             // 자동사냥 버튼 (가방 왼쪽)
             new GameObject("AutoHuntButton").AddComponent<AutoHuntButton>();
 
