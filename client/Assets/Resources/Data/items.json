@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "potion_red",
+      "displayName": "빨간 물약",
+      "type": "consumable",
+      "description": "HP를 60 회복한다.",
+      "maxStack": 999,
+      "color": "#D9393B",
+      "healAmount": 60,
+      "attackBonus": 0,
+      "sellPrice": 5
+    },
+    {
+      "id": "goblin_ear",
+      "displayName": "고블린 귀",
+      "type": "material",
+      "description": "고블린에게서 잘라 낸 귀. 상점에 팔 수 있다.",
+      "maxStack": 999,
+      "color": "#9C8A5A",
+      "healAmount": 0,
+      "attackBonus": 0,
+      "sellPrice": 3
+    },
+    {
+      "id": "rusty_dagger",
+      "displayName": "녹슨 단검",
+      "type": "equipment",
+      "description": "날이 무뎌진 단검. 공격력 +4",
+      "maxStack": 1,
+      "color": "#8A9099",
+      "healAmount": 0,
+      "attackBonus": 4,
+      "sellPrice": 15
+    }
+  ]
+}

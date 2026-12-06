@@ -1,22 +1,24 @@
 using Rpg.Battle;
+using Rpg.Items;
 using UnityEngine;
 
 namespace Rpg.Save
 {
     /// <summary>
-    /// 플레이어 진행(레벨·경험치·처치 수)을 실시간 저장한다.
+    /// 플레이어 진행(레벨·경험치·처치 수·골드·아이템)을 실시간 저장한다.
     /// - 시작할 때 불러와 적용
     /// - 바뀌면 바로 저장 (단, 1초에 최대 한 번)
     /// - 앱이 백그라운드로 가거나 꺼질 때도 저장 (모바일은 강제 종료가 잦다)
     /// </summary>
     [DefaultExecutionOrder(10)] // PlayerAutoHunt.Start(능력치 준비) 뒤에 불러오기
-    [RequireComponent(typeof(PlayerProgress), typeof(PlayerAutoHunt))]
+    [RequireComponent(typeof(PlayerProgress), typeof(PlayerAutoHunt), typeof(PlayerInventory))]
     public class PlayerSave : MonoBehaviour
     {
         public float minSaveInterval = 1f;
 
         PlayerProgress progress;
         PlayerAutoHunt hunter;
+        PlayerInventory inventory;
         bool loaded, dirty;
         float nextSaveTime;
 
@@ -24,6 +26,7 @@ namespace Rpg.Save
         {
             progress = GetComponent<PlayerProgress>();
             hunter = GetComponent<PlayerAutoHunt>();
+            inventory = GetComponent<PlayerInventory>();
         }
 
         void Start()
@@ -31,14 +34,17 @@ namespace Rpg.Save
             var data = SaveStore.Load();
             progress.Restore(data.level, data.exp);
             hunter.RestoreKills(data.kills);
+            inventory.Restore(data.gold, data.items);
             loaded = true;
-            Debug.Log($"[Save] 불러옴: Lv {data.level}, EXP {data.exp}, Kills {data.kills}  ({SaveStore.FilePath})");
+            dirty = false; // 불러오면서 생긴 변경은 저장할 필요 없음
+            Debug.Log($"[Save] 불러옴: Lv {data.level}, EXP {data.exp}, Kills {data.kills}, Gold {data.gold}, 아이템 {data.items.Count}칸  ({SaveStore.FilePath})");
         }
 
         void OnEnable()
         {
             progress.ExpGained += MarkDirty;
             progress.LeveledUp += MarkDirty;
+            inventory.Changed += OnInventoryChanged;
             Unit.AnyDied += OnAnyDied;
         }
 
@@ -46,12 +52,14 @@ namespace Rpg.Save
         {
             progress.ExpGained -= MarkDirty;
             progress.LeveledUp -= MarkDirty;
+            inventory.Changed -= OnInventoryChanged;
             Unit.AnyDied -= OnAnyDied;
             SaveIfDirty(); // 플레이 종료·씬 전환
         }
 
         void OnAnyDied(Unit dead, Unit killer) => dirty = true; // 처치 수 변화
         void MarkDirty(int _) => dirty = true;
+        void OnInventoryChanged() => dirty = true;
 
         void Update()
         {
@@ -80,6 +88,8 @@ namespace Rpg.Save
                 level = progress.Level,
                 exp = progress.Exp,
                 kills = hunter.Kills,
+                gold = inventory.Gold,
+                items = inventory.Snapshot(),
             });
         }
     }

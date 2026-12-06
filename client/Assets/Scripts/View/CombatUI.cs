@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Rpg.Battle;
+using Rpg.Data;
+using Rpg.Items;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,6 +38,8 @@ namespace Rpg.View
         public Color expColor = new Color(0.95f, 0.78f, 0.25f);
         public Color expGainColor = new Color(1f, 0.85f, 0.35f);
         public Color levelUpColor = new Color(1f, 0.9f, 0.3f);
+        public Color goldColor = new Color(1f, 0.8f, 0.2f);
+        public Color noticeColor = Color.white;
 
         class Bar
         {
@@ -65,6 +69,8 @@ namespace Rpg.View
 
         PlayerProgress progress;
         PlayerAutoHunt hunter;
+        PlayerInventory inventory;
+        int popupFrame = -1, popupIndex; // 같은 순간에 뜨는 글자들을 위로 쌓기
         Text targetName;
         RectTransform expFill;
         Text expText;
@@ -89,6 +95,13 @@ namespace Rpg.View
         void Start()
         {
             hunter = FindAnyObjectByType<PlayerAutoHunt>();
+            inventory = FindAnyObjectByType<PlayerInventory>();
+            if (inventory != null)
+            {
+                inventory.GoldGained += OnGoldGained;
+                inventory.ItemGained += OnItemGained;
+                inventory.Notice += OnNotice;
+            }
             progress = FindAnyObjectByType<PlayerProgress>();
             if (progress != null)
             {
@@ -103,6 +116,12 @@ namespace Rpg.View
 
         void OnDestroy()
         {
+            if (inventory != null)
+            {
+                inventory.GoldGained -= OnGoldGained;
+                inventory.ItemGained -= OnItemGained;
+                inventory.Notice -= OnNotice;
+            }
             if (progress == null) return;
             progress.ExpGained -= OnExpGained;
             progress.LeveledUp -= OnLeveledUp;
@@ -242,10 +261,24 @@ namespace Rpg.View
 
         // ---------- 경험치·레벨 ----------
 
-        void OnExpGained(int amount)
+        void OnExpGained(int amount) => PlayerPopup($"+{amount} EXP", expGainColor);
+        void OnGoldGained(int amount) => PlayerPopup($"+{amount} 골드", goldColor);
+        void OnItemGained(ItemDef def, int count) => PlayerPopup($"{def.displayName} +{count}", Color.Lerp(def.UiColor, Color.white, 0.35f));
+        void OnNotice(string message) => PlayerPopup(message, noticeColor);
+
+        /// <summary>플레이어 머리 위에 작은 글자. 같은 프레임에 여러 개면 한 줄씩 위로 쌓는다.</summary>
+        void PlayerPopup(string message, Color color)
         {
-            var p = progress.transform.position;
-            PopText(p + Vector3.up * 2.1f, $"+{amount} EXP", expGainColor, 0.75f, 1.2f, 0.8f, 0f);
+            var player = hunter != null ? hunter.transform : progress != null ? progress.transform : null;
+            if (player == null) return;
+            if (popupFrame != Time.frameCount)
+            {
+                popupFrame = Time.frameCount;
+                popupIndex = 0;
+            }
+            var pos = player.position + Vector3.up * (2.1f + popupIndex * 0.38f);
+            popupIndex++;
+            PopText(pos, message, color, 0.7f, 1.4f, 0.8f, 0f);
         }
 
         void OnLeveledUp(int level)

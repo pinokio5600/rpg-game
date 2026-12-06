@@ -206,6 +206,7 @@ namespace Rpg.EditorTools
             {
                 root.AddComponent<PlayerAutoHunt>();
                 root.AddComponent<PlayerProgress>();
+                root.AddComponent<Rpg.Items.PlayerInventory>();
                 root.AddComponent<Rpg.Save.PlayerSave>();
             }
             else root.AddComponent<MonsterAI>();
@@ -428,6 +429,8 @@ namespace Rpg.EditorTools
             // 임시 화면 표시
             // 머리 위 HP바, 데미지 숫자
             new GameObject("CombatUI").AddComponent<CombatUI>();
+            // 가방 (버튼 + 창)
+            new GameObject("InventoryUI").AddComponent<InventoryUI>();
 
             var hud = new GameObject("DebugHud").AddComponent<DebugHud>();
             hud.player = player.GetComponent<PlayerAutoHunt>();

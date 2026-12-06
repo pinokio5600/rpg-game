@@ -96,6 +96,13 @@ namespace Rpg.Battle
             }
         }
 
+        /// <summary>HP 회복 (물약 등). 최대 HP를 넘지 않는다.</summary>
+        public void Heal(float amount)
+        {
+            if (IsDead || amount <= 0f) return;
+            Hp = Mathf.Min(Stats.maxHp, Hp + amount);
+        }
+
         /// <summary>HP를 가득 채운다 (레벨업 등).</summary>
         public void RestoreFullHp()
         {

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1273860842291924492}
   - component: {fileID: 5404532880241917461}
   - component: {fileID: 4535828275273620848}
+  - component: {fileID: 544774262214069758}
   - component: {fileID: 1620740199943283631}
   m_Layer: 0
   m_Name: Adventurer
@@ -73,6 +74,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 030dc82a1446f2941ae4fa2bed0f494a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rpg.Battle.PlayerProgress
+--- !u!114 &544774262214069758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662589618246629598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d48c01fc177e313498b1418976e4bfd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rpg.Items.PlayerInventory
+  capacity: 30
 --- !u!114 &1620740199943283631
 MonoBehaviour:
   m_ObjectHideFlags: 0

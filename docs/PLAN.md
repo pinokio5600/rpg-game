@@ -136,6 +136,7 @@
   - 캐릭터를 가리거나 캐릭터가 아래에 있는 나무·바위는 반투명 (`View/OcclusionFader`, 가리는 동안만 URP Lit 투명 재질로 교체)
   - 경험치·레벨: `PlayerProgress` (수치는 units.json `progression`). 지금은 클라이언트가 계산, 2개월차에 서버가 경험치·레벨을 결정하고 클라이언트는 표시만 하도록 옮김
   - 저장: `Save/PlayerSave`가 바뀔 때마다 바로 저장(1초에 최대 1번) + 앱 백그라운드·종료 때 저장. `Save/SaveStore`가 `persistentDataPath/save.json`에 씀(임시 파일→교체). 서버 연동 때 SaveStore만 교체. 개발용 메뉴: RPG → 저장 데이터 지우기 / 저장 폴더 열기
+  - 드랍·가방: 몬스터 드랍표(`units.json` goldMin/goldMax/drops) → `DropTable.Roll`(서버 연동 때 서버가 결정) → 자동 줍기로 `Items/PlayerInventory`(30칸, maxStack까지 쌓임). 아이템 정의는 `Resources/Data/items.json`. 가방 화면 `View/InventoryUI`. 아이콘은 `Resources/Icons/{아이템id}.png`를 넣으면 자동 사용(없으면 색 네모+이름 두 글자). 아이템 종류가 정해지면 ComfyUI로 같은 그림체로 한 번에 생성 예정. 저장 버전 2에 골드·아이템 포함
   - 처치 수는 `Unit.AnyDied(죽은 쪽, 때린 쪽)` 정적 이벤트로 셈 (경험치도 여기에 붙일 예정)
 - [ ] **다음**: Unity에서 메뉴 실행 → 플레이로 동작 확인 (모델 방향·크기·애니메이션 확인)
 

@@ -45,6 +45,7 @@ namespace Rpg.View
             var cam = Camera.main;
             if (cam == null || player.Self.IsDead) return;
             var screen = new Vector2(e.mousePosition.x, Screen.height - e.mousePosition.y); // GUI 좌표는 위가 0
+            if (InventoryUI.IsScreenPointOverUI(screen)) return; // 가방 버튼·창을 누른 것
             if (!Physics.Raycast(cam.ScreenPointToRay(screen), out var hit, 500f)) return;
             if (!NavMesh.SamplePosition(hit.point, out var nav, 2f, NavMesh.AllAreas)) return;
             player.MoveTo(nav.position);
