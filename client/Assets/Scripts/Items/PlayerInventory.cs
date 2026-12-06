@@ -130,6 +130,7 @@ namespace Rpg.Items
 
             equipped[def.slot] = def.id;
             ApplyEquipStats();
+            Debug.Log($"[Inventory] 착용: {def.slot} = {def.id}" + (old != null ? $" (가방으로: {old})" : ""));
             Notice?.Invoke($"{def.displayName} 착용");
             Changed?.Invoke();
             return true;
@@ -148,6 +149,7 @@ namespace Rpg.Items
             }
             equipped.Remove(slot);
             ApplyEquipStats();
+            Debug.Log($"[Inventory] 해제: {slot} = {id} → 가방");
             Notice?.Invoke($"{def.displayName} 해제");
             Changed?.Invoke();
             return true;
@@ -163,6 +165,13 @@ namespace Rpg.Items
                 if (def != null) attack += def.attackBonus;
             }
             self.AttackBonus = attack;
+
+            // 무기 종류에 맞는 공격 동작 (없으면 맨손)
+            var weapon = ItemDatabase.Get(GetEquipped("weapon"));
+            AttackProfile profile = null;
+            if (weapon != null && !string.IsNullOrEmpty(weapon.weaponType) && self.Stats?.weaponAttacks != null)
+                profile = System.Array.Find(self.Stats.weaponAttacks, p => p.weaponType == weapon.weaponType);
+            self.SetAttackProfile(profile);
         }
 
         public int CountOf(string itemId)
@@ -214,6 +223,7 @@ namespace Rpg.Items
                 {
                     var def = e != null ? ItemDatabase.Get(e.itemId) : null;
                     if (def != null && def.IsEquipment && def.slot == e.slot) equipped[e.slot] = e.itemId;
+                    else Debug.LogWarning($"[Inventory] 저장된 장비를 불러오지 못함: {e?.slot} = {e?.itemId}");
                 }
             }
             ApplyEquipStats();
@@ -224,7 +234,12 @@ namespace Rpg.Items
             {
                 foreach (var s in saved)
                 {
-                    if (s == null || s.count <= 0 || ItemDatabase.Get(s.itemId) == null) continue;
+                    if (s == null || s.count <= 0) continue;
+                    if (ItemDatabase.Get(s.itemId) == null)
+                    {
+                        Debug.LogWarning($"[Inventory] items.json 에 없는 저장 아이템이라 뺌: {s.itemId} x{s.count}");
+                        continue;
+                    }
                     if (items.Count >= capacity) break;
                     items.Add(new ItemStack(s.itemId, s.count));
                 }

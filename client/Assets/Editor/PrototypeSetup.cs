@@ -31,6 +31,7 @@ namespace Rpg.EditorTools
             public string name;
             public string model;   // 뼈대가 들어간 모델 FBX
             public string idle, move, attack, hit, die;
+            public (string state, string path)[] extraAttacks = new (string, string)[0]; // 무기별 공격 동작
             public string baseColor, normal; // 텍스처 (FBX에 들어 있는 것에 기대지 않고 직접 연결)
         }
 
@@ -43,6 +44,7 @@ namespace Rpg.EditorTools
             attack = ArtRoot + "/Adventurer/Anim/punch.fbx",
             hit = ArtRoot + "/Adventurer/Anim/hit_reaction.fbx",
             die = ArtRoot + "/Adventurer/Anim/dying.fbx",
+            extraAttacks = new[] { ("AttackSword", ArtRoot + "/Adventurer/Anim/sword.fbx") },
             baseColor = ArtRoot + "/Adventurer/Textures/Adventurer_BaseColor.png",
             normal = ArtRoot + "/Adventurer/Textures/Adventurer_Normal.png",
         };
@@ -96,6 +98,7 @@ namespace Rpg.EditorTools
             SetHumanoid(c.attack, loop: false);
             SetHumanoid(c.hit, loop: false);
             SetHumanoid(c.die, loop: false);
+            foreach (var (_, path) in c.extraAttacks) SetHumanoid(path, loop: false);
         }
 
         static void SetHumanoid(string path, bool loop)
@@ -162,6 +165,7 @@ namespace Rpg.EditorTools
             Add("Attack", c.attack);
             Add("Hit", c.hit);
             Add("Die", c.die);
+            foreach (var (state, clipPath) in c.extraAttacks) Add(state, clipPath);
             // 상태 전환은 코드(Unit.Play)가 직접 한다. 그래서 화살표(Transition)는 만들지 않는다.
             return ctrl;
         }
@@ -207,6 +211,7 @@ namespace Rpg.EditorTools
                 root.AddComponent<PlayerAutoHunt>();
                 root.AddComponent<PlayerProgress>();
                 root.AddComponent<Rpg.Items.PlayerInventory>();
+                root.AddComponent<WeaponVisual>();
                 root.AddComponent<Rpg.Save.PlayerSave>();
             }
             else root.AddComponent<MonsterAI>();

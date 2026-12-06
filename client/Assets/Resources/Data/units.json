@@ -16,6 +16,15 @@
     "playHitReaction": false,
     "moveSpeed": 3.5,
     "height": 1.75,
+    "weaponAttacks": [
+      {
+        "weaponType": "sword",
+        "state": "AttackSword",
+        "attackInterval": 1.5,
+        "attackDuration": 1.5,
+        "hitTimes": [ 0.6 ]
+      }
+    ],
     "aggroRange": 0,
     "respawnSeconds": 0,
     "exp": 0

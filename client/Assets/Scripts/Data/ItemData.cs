@@ -12,6 +12,8 @@ namespace Rpg.Data
         public string displayName;
         public string type;        // consumable(소모품) / material(잡템·재료) / equipment(장비)
         public string slot;        // 장비: 끼는 자리 (weapon ...)
+        public string weaponType;  // 무기: 종류 (sword ...) → units.json 의 weaponAttacks 에서 공격 동작을 고름
+        public float bladeLength;  // 무기: 손에 보이는 날 길이(m). 무기 모델이 생기기 전 임시 모양용
         public string description;
         public int maxStack = 1;   // 한 칸에 쌓이는 최대 개수 (1 = 안 쌓임)
         public string color;       // 아이콘 대신 쓰는 색 (#RRGGBB). 아이콘 그림이 생기면 교체

@@ -35,6 +35,19 @@ namespace Rpg.Battle
         public float AttackBonus { get; set; }
         public float AttackPower => (Stats != null ? Stats.attack : 0f) + AttackBonus;
 
+        /// <summary>지금 쓰는 공격 동작. 무기를 끼면 그 무기의 것, 아니면 데이터의 기본(맨손) 공격.</summary>
+        public string AttackState => attackProfile != null && HasState(attackProfile.state) ? attackProfile.state : "Attack";
+        float AttackInterval => attackProfile != null && AttackState == attackProfile.state ? attackProfile.attackInterval : Stats.attackInterval;
+        float AttackDuration => attackProfile != null && AttackState == attackProfile.state ? attackProfile.attackDuration : Stats.attackDuration;
+        float[] HitTimes => attackProfile != null && AttackState == attackProfile.state ? attackProfile.hitTimes : Stats.hitTimes;
+        AttackProfile attackProfile;
+
+        /// <summary>무기를 바꿀 때 공격 동작을 바꾼다 (null = 맨손).</summary>
+        public void SetAttackProfile(AttackProfile profile) => attackProfile = profile;
+
+        bool HasState(string state) =>
+            animator != null && !string.IsNullOrEmpty(state) && animator.HasState(0, Animator.StringToHash(state));
+
         public event Action<Unit> Died;
         /// <summary>어떤 유닛이든 죽으면 (죽은 쪽, 마지막으로 때린 쪽). 처치 수·경험치 계산용.</summary>
         public static event Action<Unit, Unit> AnyDied;
@@ -126,7 +139,7 @@ namespace Rpg.Battle
             if (animator == null) return;
             if (!restart && currentState == state) return;
             currentState = state;
-            animator.speed = state == "Attack" ? AttackSpeed : 1f;
+            animator.speed = state == AttackState ? AttackSpeed : 1f;
             if (restart) animator.Play(state, 0, 0f);
             else animator.CrossFadeInFixedTime(state, 0.12f);
         }
@@ -178,7 +191,7 @@ namespace Rpg.Battle
         public void Attack(Unit target)
         {
             if (!CanAttack || target == null) return;
-            nextAttackTime = Time.time + Stats.attackInterval / AttackSpeed;
+            nextAttackTime = Time.time + AttackInterval / AttackSpeed;
             if (attackRoutine != null) StopCoroutine(attackRoutine);
             attackRoutine = StartCoroutine(AttackRoutine(target));
         }
@@ -186,10 +199,11 @@ namespace Rpg.Battle
         IEnumerator AttackRoutine(Unit target)
         {
             float speed = AttackSpeed; // 공격 하나는 시작할 때의 속도로 끝까지
-            Play("Attack", true);
-            lockUntil = Time.time + Stats.attackDuration / speed;
+            var hitTimes = HitTimes; // 공격 도중 무기를 바꿔도 이번 공격은 처음 것으로
+            Play(AttackState, true);
+            lockUntil = Time.time + AttackDuration / speed;
             float start = Time.time;
-            foreach (var t in Stats.hitTimes)
+            foreach (var t in hitTimes)
             {
                 while (Time.time - start < t / speed) yield return null;
                 if (IsDead) yield break;

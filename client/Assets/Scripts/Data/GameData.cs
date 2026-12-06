@@ -24,11 +24,23 @@ namespace Rpg.Data
         public float aggroRange;       // 이 거리 안에 들어오면 먼저 공격 (0 = 맞기 전엔 가만히)
         public float respawnSeconds;   // 시체가 사라진 뒤 다시 나타나기까지(초)
         public int exp;                // 몬스터: 잡았을 때 주는 경험치
+        public AttackProfile[] weaponAttacks; // 플레이어: 무기 종류별 공격 동작 (맨손은 위의 attack... 값)
         public int goldMin, goldMax;   // 몬스터: 떨어뜨리는 골드 범위
         public DropEntry[] drops;      // 몬스터: 아이템 드랍표
 
         /// <summary>유닛마다 따로 쓰는 복사본 (레벨업으로 능력치가 바뀌어도 원본 데이터는 그대로).</summary>
         public UnitStats Clone() => (UnitStats)MemberwiseClone();
+    }
+
+    /// <summary>무기 종류별 공격: 어떤 동작(Animator 상태)을 어떤 타이밍으로.</summary>
+    [Serializable]
+    public class AttackProfile
+    {
+        public string weaponType;      // sword ...
+        public string state;           // Animator 상태 이름 (AttackSword ...)
+        public float attackInterval;
+        public float attackDuration;
+        public float[] hitTimes;
     }
 
     /// <summary>드랍표 한 줄: chance(0~1) 확률로 min~max 개.</summary>

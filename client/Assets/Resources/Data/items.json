@@ -27,6 +27,8 @@
       "displayName": "녹슨 단검",
       "type": "equipment",
       "slot": "weapon",
+      "weaponType": "sword",
+      "bladeLength": 0.4,
       "description": "날이 무뎌진 단검.",
       "maxStack": 1,
       "color": "#8A9099",
