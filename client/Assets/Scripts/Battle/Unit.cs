@@ -34,6 +34,10 @@ namespace Rpg.Battle
         public event Action<Unit> Died;
         /// <summary>어떤 유닛이든 죽으면 (죽은 쪽, 마지막으로 때린 쪽). 처치 수·경험치 계산용.</summary>
         public static event Action<Unit, Unit> AnyDied;
+        /// <summary>어떤 유닛이든 준비되면 (HP바 붙이기용).</summary>
+        public static event Action<Unit> AnyInitialized;
+        /// <summary>어떤 유닛이든 맞으면 (맞은 쪽, 때린 쪽, 피해). 데미지 숫자용.</summary>
+        public static event Action<Unit, Unit, float> AnyDamaged;
         public event Action<Unit, Unit, float> Damaged; // (맞은 쪽, 때린 쪽, 피해)
 
         Animator animator;
@@ -55,6 +59,7 @@ namespace Rpg.Battle
             if (animator != null) animator.applyRootMotion = false; // 이동은 코드가 맡는다
             SetupAgent();
             Play("Idle", true);
+            AnyInitialized?.Invoke(this);
         }
 
         void SetupAgent()
@@ -186,6 +191,7 @@ namespace Rpg.Battle
             if (IsDead) return;
             Hp = Mathf.Max(0f, Hp - amount);
             Damaged?.Invoke(this, from, amount);
+            AnyDamaged?.Invoke(this, from, amount);
             if (Hp <= 0f)
             {
                 Die(from);

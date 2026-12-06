@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace Rpg.Battle
 {
-    /// <summary>자동사냥: 가장 가까운 몬스터를 찾아가서 공격한다.</summary>
+    /// <summary>
+    /// 자동사냥: 가장 가까운 몬스터를 찾아가서 공격한다.
+    /// 화면을 눌러 이동 명령을 주면 그곳까지 먼저 걸어가고, 도착하면 (AUTO 가 켜져 있을 때) 다시 사냥한다.
+    /// </summary>
     [RequireComponent(typeof(Unit))]
     public class PlayerAutoHunt : MonoBehaviour
     {
@@ -12,6 +15,22 @@ namespace Rpg.Battle
         public Unit Self { get; private set; }
         public Unit Target { get; private set; }
         public int Kills { get; private set; }
+        public bool HasMoveOrder { get; private set; }
+
+        const float ArriveDistance = 0.25f;
+        Vector3 moveOrder;
+        float moveOrderGiveUpTime;
+
+        /// <summary>터치 이동: 지정한 곳으로 걸어간다 (자동사냥보다 우선).</summary>
+        public void MoveTo(Vector3 point)
+        {
+            moveOrder = point;
+            HasMoveOrder = true;
+            // 막혀서 못 가는 곳이면 예상 시간의 2배가 지나면 포기
+            float dist = Unit.FlatDistance(transform.position, point);
+            moveOrderGiveUpTime = Time.time + 1f + 2f * dist / Mathf.Max(0.1f, Self.Stats.moveSpeed);
+            Target = null;
+        }
 
         void Awake() => Self = GetComponent<Unit>();
 
@@ -29,6 +48,16 @@ namespace Rpg.Battle
         void Update()
         {
             if (Self.Stats == null || Self.IsDead || Self.IsBusy) return;
+
+            if (HasMoveOrder)
+            {
+                if (Unit.FlatDistance(transform.position, moveOrder) > ArriveDistance && Time.time < moveOrderGiveUpTime)
+                {
+                    Self.MoveTowards(moveOrder);
+                    return;
+                }
+                HasMoveOrder = false;
+            }
 
             if (!autoHunt)
             {

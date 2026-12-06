@@ -417,8 +417,13 @@ namespace Rpg.EditorTools
             var qv = cam.gameObject.AddComponent<QuarterViewCamera>();
             qv.target = player.transform;
             qv.SnapToTarget();
+            // 캐릭터를 가리는 나무·바위는 반투명하게
+            cam.gameObject.AddComponent<OcclusionFader>().target = player.transform;
 
             // 임시 화면 표시
+            // 머리 위 HP바, 데미지 숫자
+            new GameObject("CombatUI").AddComponent<CombatUI>();
+
             var hud = new GameObject("DebugHud").AddComponent<DebugHud>();
             hud.player = player.GetComponent<PlayerAutoHunt>();
 

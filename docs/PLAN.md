@@ -132,6 +132,8 @@
   - `Editor/PrototypeSetup.cs`: 메뉴 **RPG > 프로토타입 세팅** 한 번으로 Humanoid 설정·Animator·프리팹·씬(`Scenes/Prototype.unity`) 생성
   - 이동은 NavMesh(AI Navigation 2.0): 게임 시작 때 `NavMeshBakeOnStart`가 바닥+장애물 충돌체로 지도를 굽고, `Unit`이 NavMeshAgent로 길을 찾음 (지도 없으면 직선 이동)
   - 환경 팩(Polytope) 프리팹엔 충돌체가 없어 세팅 메뉴가 원기둥 충돌체를 붙임: 나무는 줄기만, 바위·덤불은 전체. 풀·꽃은 통과
+  - 터치 이동: 바닥을 누르면 그곳까지 걸어감(자동사냥보다 우선, 도착하면 AUTO ON이면 사냥 재개). 임시로 `DebugHud`의 OnGUI에서 받음
+  - 캐릭터를 가리거나 캐릭터가 아래에 있는 나무·바위는 반투명 (`View/OcclusionFader`, 가리는 동안만 URP Lit 투명 재질로 교체)
   - 처치 수는 `Unit.AnyDied(죽은 쪽, 때린 쪽)` 정적 이벤트로 셈 (경험치도 여기에 붙일 예정)
 - [ ] **다음**: Unity에서 메뉴 실행 → 플레이로 동작 확인 (모델 방향·크기·애니메이션 확인)
 
@@ -162,7 +164,7 @@ rpg-game/
 
 ## 원칙
 - 게임 시스템은 **리니지M을 참고**한다 (구조·흐름만. 이름·디자인·아트는 쓰지 않음)
-  - 플레이어는 맞아도 비틀거리는 동작 없음 (`playHitReaction: false`). 피격은 데미지 숫자·HP 바로 표시 (4주차 UI)
+  - 플레이어는 맞아도 비틀거리는 동작 없음 (`playHitReaction: false`). 피격은 데미지 숫자·HP 바로 표시 (`View/CombatUI`: 머리 위 HP바는 플레이어 초록·몬스터 빨강(맞은 뒤부터), 숫자는 준 피해 흰색·받은 피해 빨강)
   - 공격은 대기 없이 연속으로 이어짐 (공격 간격 = 공격 동작 길이)
   - 공격 속도 = 기본 `attackSpeed`(데이터) x `Unit.AttackSpeedBonus`(물약·스킬이 바꿈). 동작 재생 속도·간격·타격 시점에 모두 적용
 - 중요한 수치(골드, 드랍, 강화 결과)는 **서버가 결정**한다.
