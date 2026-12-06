@@ -202,7 +202,12 @@ namespace Rpg.EditorTools
             }
 
             root.AddComponent<Unit>();
-            if (isPlayer) root.AddComponent<PlayerAutoHunt>();
+            if (isPlayer)
+            {
+                root.AddComponent<PlayerAutoHunt>();
+                root.AddComponent<PlayerProgress>();
+                root.AddComponent<Rpg.Save.PlayerSave>();
+            }
             else root.AddComponent<MonsterAI>();
 
             var prefabPath = $"{GenRoot}/{c.name}.prefab";

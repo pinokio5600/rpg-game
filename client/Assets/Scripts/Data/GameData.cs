@@ -23,7 +23,29 @@ namespace Rpg.Data
         public float height;           // 모델 키(m)
         public float aggroRange;       // 이 거리 안에 들어오면 먼저 공격 (0 = 맞기 전엔 가만히)
         public float respawnSeconds;   // 시체가 사라진 뒤 다시 나타나기까지(초)
-        public int exp;
+        public int exp;                // 몬스터: 잡았을 때 주는 경험치
+
+        /// <summary>유닛마다 따로 쓰는 복사본 (레벨업으로 능력치가 바뀌어도 원본 데이터는 그대로).</summary>
+        public UnitStats Clone() => (UnitStats)MemberwiseClone();
+    }
+
+    /// <summary>
+    /// 플레이어 성장. 다음 레벨까지 필요 경험치 = expBase x 레벨^expExponent.
+    /// 레벨이 1 오를 때마다 능력치가 ...PerLevel 만큼 오른다.
+    /// </summary>
+    [Serializable]
+    public class ProgressionSettings
+    {
+        public int maxLevel = 50;
+        public float expBase = 30f;
+        public float expExponent = 1.5f;
+        public float hpPerLevel;
+        public float hpRegenPerLevel;
+        public float attackPerLevel;
+        public bool fullHealOnLevelUp = true;
+
+        public int ExpToNext(int level) =>
+            level >= maxLevel ? 0 : Math.Max(1, (int)Math.Round(expBase * Math.Pow(level, expExponent)));
     }
 
     [Serializable]
@@ -41,6 +63,7 @@ namespace Rpg.Data
     {
         public UnitStats player;
         public UnitStats[] monsters;
+        public ProgressionSettings progression;
         public SpawnSettings spawn;
 
         public UnitStats FindMonster(string id) => Array.Find(monsters, m => m.id == id);

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Rpg.View
 {
     /// <summary>
-    /// 전투 화면 표시: 머리 위 HP바, 떠오르는 데미지 숫자.
+    /// 전투 화면 표시: 머리 위 HP바, 떠오르는 데미지 숫자, 아래쪽 경험치 바, 경험치·레벨업 글자.
     /// 화면 위에 그리는 UI(Canvas)를 실행 중에 만들고, 매 프레임 3D 위치를 화면 좌표로 바꿔 따라가게 한다.
     /// </summary>
     [DefaultExecutionOrder(100)] // 카메라가 움직인 뒤에 위치를 잡아야 흔들리지 않는다
@@ -27,6 +27,12 @@ namespace Rpg.View
         public Color dealtColor = Color.white;          // 플레이어가 준 피해
         public Color takenColor = new Color(1f, 0.35f, 0.3f); // 플레이어가 받은 피해
 
+        [Header("경험치·레벨")]
+        public float expBarHeight = 16f;
+        public Color expColor = new Color(0.95f, 0.78f, 0.25f);
+        public Color expGainColor = new Color(1f, 0.85f, 0.35f);
+        public Color levelUpColor = new Color(1f, 0.9f, 0.3f);
+
         class Bar
         {
             public Unit unit;
@@ -41,6 +47,9 @@ namespace Rpg.View
             public Vector3 worldPos;
             public float age;
             public float sideDrift;
+            public float lifetime;
+            public float rise;
+            public float scale;
         }
 
         Canvas canvas;
@@ -49,6 +58,11 @@ namespace Rpg.View
         readonly List<Bar> bars = new List<Bar>();
         readonly List<Number> numbers = new List<Number>();
         readonly Stack<Text> numberPool = new Stack<Text>();
+
+        PlayerProgress progress;
+        RectTransform expFill;
+        Text expText;
+        int shownLevel = -1, shownExp = -1;
 
         void Awake()
         {
@@ -62,6 +76,28 @@ namespace Rpg.View
             scaler.referenceResolution = new Vector2(1280f, 720f);
             scaler.matchWidthOrHeight = 1f; // 가로 화면 기준 높이에 맞춤
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            BuildExpBar();
+        }
+
+        void Start()
+        {
+            progress = FindAnyObjectByType<PlayerProgress>();
+            if (progress != null)
+            {
+                progress.ExpGained += OnExpGained;
+                progress.LeveledUp += OnLeveledUp;
+            }
+            else
+            {
+                expFill.parent.gameObject.SetActive(false);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (progress == null) return;
+            progress.ExpGained -= OnExpGained;
+            progress.LeveledUp -= OnLeveledUp;
         }
 
         void OnEnable()
@@ -133,19 +169,88 @@ namespace Rpg.View
         void OnUnitDamaged(Unit victim, Unit from, float amount)
         {
             bool playerHurt = victim.GetComponent<PlayerAutoHunt>() != null;
+            // HP바보다 위에서 시작해 바를 가리지 않게. 옆으로 조금씩 흩어 연속으로 맞아도 겹치지 않게
+            PopText(victim.transform.position + Vector3.up * (victim.Stats.height + barHeadroom + 0.45f),
+                    Mathf.RoundToInt(amount).ToString(), playerHurt ? takenColor : dealtColor,
+                    1f, numberLifetime, numberRise, Random.Range(-0.35f, 0.35f));
+        }
+
+        void PopText(Vector3 worldPos, string message, Color color, float scale, float lifetime, float rise, float drift)
+        {
             var text = numberPool.Count > 0 ? numberPool.Pop() : NewNumberText();
             text.gameObject.SetActive(true);
             text.transform.SetAsLastSibling(); // HP바보다 앞에 그리기
-            text.text = Mathf.RoundToInt(amount).ToString();
-            text.color = playerHurt ? takenColor : dealtColor;
-
+            text.text = message;
+            text.color = color;
             numbers.Add(new Number
             {
-                text = text,
-                // HP바보다 위에서 시작해 바를 가리지 않게
-                worldPos = victim.transform.position + Vector3.up * (victim.Stats.height + barHeadroom + 0.45f),
-                sideDrift = Random.Range(-0.35f, 0.35f), // 연속으로 맞아도 숫자가 겹치지 않게
+                text = text, worldPos = worldPos, sideDrift = drift,
+                lifetime = lifetime, rise = rise, scale = scale,
             });
+        }
+
+        // ---------- 경험치·레벨 ----------
+
+        void OnExpGained(int amount)
+        {
+            var p = progress.transform.position;
+            PopText(p + Vector3.up * 2.1f, $"+{amount} EXP", expGainColor, 0.75f, 1.2f, 0.8f, 0f);
+        }
+
+        void OnLeveledUp(int level)
+        {
+            var p = progress.transform.position;
+            PopText(p + Vector3.up * 2.4f, $"LEVEL UP!  Lv {level}", levelUpColor, 1.5f, 2.2f, 1.0f, 0f);
+        }
+
+        /// <summary>화면 맨 아래 가로로 긴 경험치 바와 "Lv 3  45.20%" 글자.</summary>
+        void BuildExpBar()
+        {
+            var root = NewRect("ExpBar", canvas.transform, Vector2.zero);
+            root.anchorMin = new Vector2(0f, 0f);
+            root.anchorMax = new Vector2(1f, 0f);
+            root.pivot = new Vector2(0.5f, 0f);
+            root.sizeDelta = new Vector2(0f, expBarHeight);
+            root.anchoredPosition = Vector2.zero;
+            var back = root.gameObject.AddComponent<Image>();
+            back.color = barBackColor;
+            back.raycastTarget = false;
+
+            expFill = NewRect("Fill", root, Vector2.zero);
+            expFill.anchorMin = Vector2.zero;
+            expFill.anchorMax = new Vector2(0f, 1f);
+            expFill.offsetMin = new Vector2(0f, 2f);
+            expFill.offsetMax = new Vector2(0f, -2f);
+            var img = expFill.gameObject.AddComponent<Image>();
+            img.color = expColor;
+            img.raycastTarget = false;
+
+            var textRt = NewRect("Text", root, Vector2.zero);
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = textRt.offsetMax = Vector2.zero;
+            expText = textRt.gameObject.AddComponent<Text>();
+            expText.font = font;
+            expText.fontSize = Mathf.RoundToInt(expBarHeight - 3f);
+            expText.fontStyle = FontStyle.Bold;
+            expText.alignment = TextAnchor.MiddleCenter;
+            expText.color = Color.white;
+            expText.raycastTarget = false;
+            var outline = textRt.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            outline.effectDistance = new Vector2(1f, -1f);
+        }
+
+        void UpdateExpBar()
+        {
+            if (progress == null) return;
+            if (progress.Level == shownLevel && progress.Exp == shownExp) return; // 바뀔 때만 다시 그림
+            shownLevel = progress.Level;
+            shownExp = progress.Exp;
+            expFill.anchorMax = new Vector2(progress.ExpRatio, 1f);
+            expText.text = progress.IsMaxLevel
+                ? $"Lv {progress.Level}  MAX"
+                : $"Lv {progress.Level}   {progress.ExpRatio * 100f:0.00}%   ({progress.Exp} / {progress.ExpToNext})";
         }
 
         Text NewNumberText()
@@ -156,6 +261,7 @@ namespace Rpg.View
             text.fontSize = fontSize;
             text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow; // 긴 글자도 잘리지 않게
             text.raycastTarget = false;
             var outline = rt.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
@@ -170,7 +276,7 @@ namespace Rpg.View
             {
                 var n = numbers[i];
                 n.age += Time.deltaTime;
-                float t = n.age / numberLifetime;
+                float t = n.age / n.lifetime;
                 if (t >= 1f)
                 {
                     n.text.gameObject.SetActive(false);
@@ -180,7 +286,7 @@ namespace Rpg.View
                 }
 
                 // 빨리 떠올랐다가 천천히 멈춤
-                float rise = numberRise * (1f - (1f - t) * (1f - t));
+                float rise = n.rise * (1f - (1f - t) * (1f - t));
                 var pos = n.worldPos + Vector3.up * rise + camRight * (n.sideDrift * t);
                 var sp = cam.WorldToScreenPoint(pos);
                 n.text.enabled = sp.z > 0f;
@@ -188,7 +294,7 @@ namespace Rpg.View
 
                 // 처음에 톡 튀어나오고, 마지막 40% 동안 사라짐
                 float pop = t < 0.12f ? Mathf.Lerp(1.6f, 1f, t / 0.12f) : 1f;
-                n.text.rectTransform.localScale = Vector3.one * pop;
+                n.text.rectTransform.localScale = Vector3.one * (pop * n.scale);
                 var c = n.text.color;
                 c.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
                 n.text.color = c;
@@ -203,6 +309,7 @@ namespace Rpg.View
             if (cam == null) return;
             UpdateBars();
             UpdateNumbers();
+            UpdateExpBar();
         }
 
         static RectTransform NewRect(string name, Transform parent, Vector2 size)

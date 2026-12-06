@@ -17,6 +17,9 @@ namespace Rpg.Battle
         public int Kills { get; private set; }
         public bool HasMoveOrder { get; private set; }
 
+        /// <summary>저장된 처치 수로 되돌린다 (불러오기용).</summary>
+        public void RestoreKills(int kills) => Kills = Mathf.Max(0, kills);
+
         const float ArriveDistance = 0.25f;
         Vector3 moveOrder;
         float moveOrderGiveUpTime;

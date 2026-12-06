@@ -46,6 +46,15 @@
       "exp": 10
     }
   ],
+  "progression": {
+    "maxLevel": 50,
+    "expBase": 30,
+    "expExponent": 1.5,
+    "hpPerLevel": 25,
+    "hpRegenPerLevel": 0.3,
+    "attackPerLevel": 3,
+    "fullHealOnLevelUp": true
+  },
   "spawn": {
     "monsterId": "goblin",
     "count": 5,

@@ -12,6 +12,9 @@ namespace Rpg.View
     {
         public PlayerAutoHunt player;
         GUIStyle style;
+        PlayerProgress progress;
+
+        void Start() => progress = player != null ? player.GetComponent<PlayerProgress>() : null;
 
         void OnGUI()
         {
@@ -23,7 +26,7 @@ namespace Rpg.View
 
             var self = player.Self;
             GUI.Label(new Rect(16 * scale, 12 * scale, 600 * scale, 40 * scale),
-                $"HP {Mathf.CeilToInt(self.Hp)} / {self.Stats.maxHp}    Kills {player.Kills}", style);
+                $"{(progress != null ? $"Lv {progress.Level}    " : "")}HP {Mathf.CeilToInt(self.Hp)} / {self.Stats.maxHp}    ATK {self.Stats.attack}    Kills {player.Kills}", style);
 
             var btn = new GUIStyle(GUI.skin.button) { fontSize = style.fontSize };
             if (GUI.Button(new Rect(16 * scale, 56 * scale, 220 * scale, 56 * scale),

@@ -53,8 +53,8 @@ namespace Rpg.Battle
 
         public void Init(UnitStats stats)
         {
-            Stats = stats;
-            Hp = stats.maxHp;
+            Stats = stats.Clone();
+            Hp = Stats.maxHp;
             animator = GetComponentInChildren<Animator>();
             if (animator != null) animator.applyRootMotion = false; // 이동은 코드가 맡는다
             SetupAgent();
@@ -94,6 +94,12 @@ namespace Rpg.Battle
                 agent.velocity = Vector3.zero;
                 lastDestination.x = float.NaN;
             }
+        }
+
+        /// <summary>HP를 가득 채운다 (레벨업 등).</summary>
+        public void RestoreFullHp()
+        {
+            if (!IsDead) Hp = Stats.maxHp;
         }
 
         void Update()
