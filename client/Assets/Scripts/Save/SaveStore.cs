@@ -10,7 +10,7 @@ namespace Rpg.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 2; // 2: 골드·아이템 추가
+        public const int CurrentVersion = 3; // 2: 골드·아이템, 3: 착용 장비
 
         public int version = CurrentVersion;
         public int level = 1;
@@ -18,6 +18,7 @@ namespace Rpg.Save
         public int kills;
         public long gold;
         public List<ItemStack> items = new List<ItemStack>();
+        public List<EquipEntry> equipped = new List<EquipEntry>();
         public string savedAt; // 마지막 저장 시각 (UTC, 확인용)
     }
 
@@ -38,7 +39,8 @@ namespace Rpg.Save
                 if (!File.Exists(FilePath)) return new SaveData();
                 var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
                 if (data == null) return new SaveData();
-                data.items ??= new List<ItemStack>(); // 버전 1 파일엔 없음
+                data.items ??= new List<ItemStack>();     // 버전 1 파일엔 없음
+                data.equipped ??= new List<EquipEntry>(); // 버전 2 이하 파일엔 없음
                 data.version = SaveData.CurrentVersion;
                 return data;
             }

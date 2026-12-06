@@ -11,6 +11,7 @@ namespace Rpg.Data
         public string id;
         public string displayName;
         public string type;        // consumable(소모품) / material(잡템·재료) / equipment(장비)
+        public string slot;        // 장비: 끼는 자리 (weapon ...)
         public string description;
         public int maxStack = 1;   // 한 칸에 쌓이는 최대 개수 (1 = 안 쌓임)
         public string color;       // 아이콘 대신 쓰는 색 (#RRGGBB). 아이콘 그림이 생기면 교체
@@ -22,6 +23,26 @@ namespace Rpg.Data
         public bool IsEquipment => type == "equipment";
 
         public Color UiColor => ColorUtility.TryParseHtmlString(color, out var c) ? c : Color.gray;
+    }
+
+    /// <summary>장비 칸 하나에 낀 아이템 (저장용).</summary>
+    [Serializable]
+    public class EquipEntry
+    {
+        public string slot;
+        public string itemId;
+    }
+
+    /// <summary>장비 칸 종류와 화면에 보일 이름. 갑옷·장신구는 여기에 추가.</summary>
+    public static class EquipSlots
+    {
+        public static readonly string[] All = { "weapon" };
+
+        public static string DisplayName(string slot) => slot switch
+        {
+            "weapon" => "무기",
+            _ => slot,
+        };
     }
 
     /// <summary>가방 한 칸: 어떤 아이템이 몇 개.</summary>

@@ -9,6 +9,7 @@ namespace Rpg.Items
     /// <summary>
     /// 플레이어 가방: 골드 + 아이템 칸. 플레이어가 잡은 몬스터의 드랍은 자동으로 주워 여기에 넣는다.
     /// 같은 아이템은 maxStack 까지 한 칸에 쌓인다.
+    /// 장비는 착용하면 가방에서 빠져 장비 칸으로 가고, 능력치(공격력)에 더해진다.
     /// </summary>
     [RequireComponent(typeof(Unit))]
     public class PlayerInventory : MonoBehaviour
@@ -17,6 +18,7 @@ namespace Rpg.Items
 
         public long Gold { get; private set; }
         public IReadOnlyList<ItemStack> Items => items;
+        public IReadOnlyDictionary<string, string> Equipped => equipped; // 장비 칸 → 아이템 id
 
         public event Action Changed;                // 가방 내용이 바뀜 (UI 갱신·저장)
         public event Action<int> GoldGained;        // 주운 골드
@@ -24,6 +26,7 @@ namespace Rpg.Items
         public event Action<string> Notice;         // 알림 ("가방이 가득 찼습니다" 등)
 
         readonly List<ItemStack> items = new List<ItemStack>();
+        readonly Dictionary<string, string> equipped = new Dictionary<string, string>();
         Unit self;
 
         void Awake() => self = GetComponent<Unit>();
@@ -58,6 +61,21 @@ namespace Rpg.Items
                 return 0;
             }
 
+            int left = Put(def, count);
+            int added = count - left;
+            if (added > 0)
+            {
+                ItemGained?.Invoke(def, added);
+                Changed?.Invoke();
+            }
+            if (left > 0) Notice?.Invoke("가방이 가득 찼습니다");
+            return added;
+        }
+
+        /// <summary>가방 칸에 넣기만 한다 (알림 없음). 못 넣은 개수를 돌려준다.</summary>
+        int Put(ItemDef def, int count)
+        {
+            string itemId = def.id;
             int left = count;
             int maxStack = Mathf.Max(1, def.maxStack);
             // 1) 이미 있는 칸에 쌓기
@@ -76,15 +94,75 @@ namespace Rpg.Items
                 items.Add(new ItemStack(itemId, put));
                 left -= put;
             }
+            return left;
+        }
 
-            int added = count - left;
-            if (added > 0)
+        // ---------- 장비 ----------
+
+        public string GetEquipped(string slot) => equipped.TryGetValue(slot, out var id) ? id : null;
+
+        /// <summary>가방 index 칸의 장비를 낀다. 그 자리에 낀 게 있으면 가방으로 돌려보낸다.</summary>
+        public bool Equip(int bagIndex)
+        {
+            if (bagIndex < 0 || bagIndex >= items.Count) return false;
+            var stack = items[bagIndex];
+            var def = ItemDatabase.Get(stack.itemId);
+            if (def == null || !def.IsEquipment || string.IsNullOrEmpty(def.slot)) return false;
+
+            // 가방에서 1개 빼기
+            stack.count--;
+            if (stack.count <= 0) items.RemoveAt(bagIndex);
+
+            // 원래 끼던 것은 가방으로 (방금 칸이 비었으니 대개 들어감)
+            var old = GetEquipped(def.slot);
+            if (old != null)
             {
-                ItemGained?.Invoke(def, added);
-                Changed?.Invoke();
+                var oldDef = ItemDatabase.Get(old);
+                if (oldDef != null && Put(oldDef, 1) > 0)
+                {
+                    // 못 넣으면 되돌리고 취소
+                    Put(def, 1);
+                    Notice?.Invoke("가방이 가득 차서 바꿀 수 없습니다");
+                    Changed?.Invoke();
+                    return false;
+                }
             }
-            if (left > 0) Notice?.Invoke("가방이 가득 찼습니다");
-            return added;
+
+            equipped[def.slot] = def.id;
+            ApplyEquipStats();
+            Notice?.Invoke($"{def.displayName} 착용");
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>장비를 벗어 가방에 넣는다.</summary>
+        public bool Unequip(string slot)
+        {
+            var id = GetEquipped(slot);
+            var def = ItemDatabase.Get(id);
+            if (def == null) return false;
+            if (Put(def, 1) > 0)
+            {
+                Notice?.Invoke("가방이 가득 찼습니다");
+                return false;
+            }
+            equipped.Remove(slot);
+            ApplyEquipStats();
+            Notice?.Invoke($"{def.displayName} 해제");
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>낀 장비의 보너스를 모두 더해 캐릭터에 적용.</summary>
+        void ApplyEquipStats()
+        {
+            float attack = 0f;
+            foreach (var id in equipped.Values)
+            {
+                var def = ItemDatabase.Get(id);
+                if (def != null) attack += def.attackBonus;
+            }
+            self.AttackBonus = attack;
         }
 
         public int CountOf(string itemId)
@@ -127,8 +205,19 @@ namespace Rpg.Items
         }
 
         /// <summary>저장된 내용으로 되돌린다 (불러오기용).</summary>
-        public void Restore(long gold, List<ItemStack> saved)
+        public void Restore(long gold, List<ItemStack> saved, List<EquipEntry> savedEquipped)
         {
+            equipped.Clear();
+            if (savedEquipped != null)
+            {
+                foreach (var e in savedEquipped)
+                {
+                    var def = e != null ? ItemDatabase.Get(e.itemId) : null;
+                    if (def != null && def.IsEquipment && def.slot == e.slot) equipped[e.slot] = e.itemId;
+                }
+            }
+            ApplyEquipStats();
+
             Gold = Math.Max(0, gold);
             items.Clear();
             if (saved != null)
@@ -141,6 +230,13 @@ namespace Rpg.Items
                 }
             }
             Changed?.Invoke();
+        }
+
+        public List<EquipEntry> SnapshotEquipped()
+        {
+            var list = new List<EquipEntry>();
+            foreach (var kv in equipped) list.Add(new EquipEntry { slot = kv.Key, itemId = kv.Value });
+            return list;
         }
 
         /// <summary>저장용 복사본.</summary>

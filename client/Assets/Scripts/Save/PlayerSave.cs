@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Rpg.Save
 {
     /// <summary>
-    /// 플레이어 진행(레벨·경험치·처치 수·골드·아이템)을 실시간 저장한다.
+    /// 플레이어 진행(레벨·경험치·처치 수·골드·아이템·장비)을 실시간 저장한다.
     /// - 시작할 때 불러와 적용
     /// - 바뀌면 바로 저장 (단, 1초에 최대 한 번)
     /// - 앱이 백그라운드로 가거나 꺼질 때도 저장 (모바일은 강제 종료가 잦다)
@@ -34,7 +34,7 @@ namespace Rpg.Save
             var data = SaveStore.Load();
             progress.Restore(data.level, data.exp);
             hunter.RestoreKills(data.kills);
-            inventory.Restore(data.gold, data.items);
+            inventory.Restore(data.gold, data.items, data.equipped);
             loaded = true;
             dirty = false; // 불러오면서 생긴 변경은 저장할 필요 없음
             Debug.Log($"[Save] 불러옴: Lv {data.level}, EXP {data.exp}, Kills {data.kills}, Gold {data.gold}, 아이템 {data.items.Count}칸  ({SaveStore.FilePath})");
@@ -90,6 +90,7 @@ namespace Rpg.Save
                 kills = hunter.Kills,
                 gold = inventory.Gold,
                 items = inventory.Snapshot(),
+                equipped = inventory.SnapshotEquipped(),
             });
         }
     }

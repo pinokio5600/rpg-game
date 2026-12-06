@@ -31,6 +31,10 @@ namespace Rpg.Battle
         /// <summary>최종 공격 속도 = 기본(데이터) x 추가 배율. 동작 재생 속도·공격 간격·타격 시점에 모두 적용.</summary>
         public float AttackSpeed => Mathf.Max(0.1f, (Stats.attackSpeed > 0f ? Stats.attackSpeed : 1f) * AttackSpeedBonus);
 
+        /// <summary>장비 등으로 붙는 추가 공격력. 최종 공격력 = 데이터(+레벨) + 이 값.</summary>
+        public float AttackBonus { get; set; }
+        public float AttackPower => (Stats != null ? Stats.attack : 0f) + AttackBonus;
+
         public event Action<Unit> Died;
         /// <summary>어떤 유닛이든 죽으면 (죽은 쪽, 마지막으로 때린 쪽). 처치 수·경험치 계산용.</summary>
         public static event Action<Unit, Unit> AnyDied;
@@ -193,7 +197,7 @@ namespace Rpg.Battle
                 if (target != null && !target.IsDead &&
                     FlatDistance(transform.position, target.transform.position) <= Stats.attackRange + 0.8f)
                 {
-                    target.TakeDamage(Stats.attack, this);
+                    target.TakeDamage(AttackPower, this);
                 }
             }
             attackRoutine = null;
