@@ -1,0 +1,56 @@
+{
+  "player": {
+    "id": "adventurer",
+    "displayName": "Adventurer",
+    "maxHp": 500,
+    "hpRegen": 4,
+    "attack": 35,
+    "attackRange": 1.4,
+    "attackSpeed": 1.0,
+    "attackInterval": 2.0,
+    "attackDuration": 2.0,
+    "hitTimes": [
+      1.0
+    ],
+    "hitInterruptsAttack": false,
+    "playHitReaction": false,
+    "moveSpeed": 3.5,
+    "height": 1.75,
+    "aggroRange": 0,
+    "respawnSeconds": 0,
+    "exp": 0
+  },
+  "monsters": [
+    {
+      "id": "goblin",
+      "displayName": "Goblin",
+      "maxHp": 100,
+      "hpRegen": 0,
+      "attack": 5,
+      "attackRange": 1.2,
+      "attackSpeed": 1.0,
+      "attackInterval": 3.6,
+      "attackDuration": 3.6,
+      "hitTimes": [
+        0.6,
+        1.4,
+        2.2,
+        2.8
+      ],
+      "hitInterruptsAttack": false,
+      "playHitReaction": true,
+      "moveSpeed": 2.2,
+      "height": 1.0,
+      "aggroRange": 0,
+      "respawnSeconds": 3,
+      "exp": 10
+    }
+  ],
+  "spawn": {
+    "monsterId": "goblin",
+    "count": 5,
+    "radius": 12,
+    "minDistanceFromPlayer": 4,
+    "corpseSeconds": 3
+  }
+}
