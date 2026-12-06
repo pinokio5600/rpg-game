@@ -20,6 +20,10 @@ namespace Rpg.View
         public Color monsterColor = new Color(0.90f, 0.22f, 0.20f);
         public Color barBackColor = new Color(0f, 0f, 0f, 0.65f);
 
+        [Header("대상 이름 (지금 싸우는 몬스터만)")]
+        public int nameFontSize = 18;
+        public Color nameColor = new Color(1f, 0.92f, 0.8f);
+
         [Header("데미지 숫자")]
         public int fontSize = 30;
         public float numberLifetime = 0.9f;
@@ -60,6 +64,8 @@ namespace Rpg.View
         readonly Stack<Text> numberPool = new Stack<Text>();
 
         PlayerProgress progress;
+        PlayerAutoHunt hunter;
+        Text targetName;
         RectTransform expFill;
         Text expText;
         int shownLevel = -1, shownExp = -1;
@@ -77,10 +83,12 @@ namespace Rpg.View
             scaler.matchWidthOrHeight = 1f; // 가로 화면 기준 높이에 맞춤
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             BuildExpBar();
+            BuildTargetName();
         }
 
         void Start()
         {
+            hunter = FindAnyObjectByType<PlayerAutoHunt>();
             progress = FindAnyObjectByType<PlayerProgress>();
             if (progress != null)
             {
@@ -148,8 +156,9 @@ namespace Rpg.View
                 }
 
                 var u = b.unit;
+                bool isTarget = hunter != null && hunter.Target == u;
                 bool visible = !u.IsDead &&
-                               (b.isPlayer || !showMonsterBarOnlyWhenDamaged || u.Hp < u.Stats.maxHp);
+                               (b.isPlayer || isTarget || !showMonsterBarOnlyWhenDamaged || u.Hp < u.Stats.maxHp);
                 if (visible)
                 {
                     var head = u.transform.position + Vector3.up * (u.Stats.height + barHeadroom);
@@ -162,6 +171,48 @@ namespace Rpg.View
 
                 b.fill.anchorMax = new Vector2(Mathf.Clamp01(u.Hp / u.Stats.maxHp), 1f);
             }
+        }
+
+        // ---------- 대상 이름 ----------
+
+        void BuildTargetName()
+        {
+            var rt = NewRect("TargetName", canvas.transform, new Vector2(240f, 30f));
+            rt.pivot = new Vector2(0.5f, 0f); // 아래쪽 가운데를 HP바 위에 붙인다
+            targetName = rt.gameObject.AddComponent<Text>();
+            targetName.font = font;
+            targetName.fontSize = nameFontSize;
+            targetName.fontStyle = FontStyle.Bold;
+            targetName.alignment = TextAnchor.LowerCenter;
+            targetName.horizontalOverflow = HorizontalWrapMode.Overflow;
+            targetName.color = nameColor;
+            targetName.raycastTarget = false;
+            var outline = rt.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+            rt.gameObject.SetActive(false);
+        }
+
+        /// <summary>자동사냥이 노리는 몬스터 하나만 HP바 바로 위에 이름을 띄운다.</summary>
+        void UpdateTargetName()
+        {
+            var target = hunter != null ? hunter.Target : null;
+            bool visible = target != null && !target.IsDead && target.Stats != null;
+            if (visible)
+            {
+                var head = target.transform.position + Vector3.up * (target.Stats.height + barHeadroom);
+                var sp = cam.WorldToScreenPoint(head);
+                visible = sp.z > 0f;
+                if (visible)
+                {
+                    // HP바 높이 절반 + 여백 만큼 위로 (화면 크기에 따라 UI 배율 반영)
+                    sp.y += (barSize.y * 0.5f + 2f) * canvas.scaleFactor;
+                    targetName.rectTransform.position = sp;
+                    var label = string.IsNullOrEmpty(target.Stats.displayName) ? target.Stats.id : target.Stats.displayName;
+                    if (targetName.text != label) targetName.text = label;
+                }
+            }
+            if (targetName.gameObject.activeSelf != visible) targetName.gameObject.SetActive(visible);
         }
 
         // ---------- 데미지 숫자 ----------
@@ -309,6 +360,7 @@ namespace Rpg.View
             if (cam == null) return;
             UpdateBars();
             UpdateNumbers();
+            UpdateTargetName();
             UpdateExpBar();
         }
 

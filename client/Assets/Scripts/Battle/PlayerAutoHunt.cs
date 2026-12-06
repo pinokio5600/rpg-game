@@ -6,6 +6,7 @@ namespace Rpg.Battle
     /// <summary>
     /// 자동사냥: 가장 가까운 몬스터를 찾아가서 공격한다.
     /// 화면을 눌러 이동 명령을 주면 그곳까지 먼저 걸어가고, 도착하면 (AUTO 가 켜져 있을 때) 다시 사냥한다.
+    /// AUTO 를 끄면 지금 싸우던 몬스터만 마저 잡고 멈춘다.
     /// </summary>
     [RequireComponent(typeof(Unit))]
     public class PlayerAutoHunt : MonoBehaviour
@@ -62,16 +63,11 @@ namespace Rpg.Battle
                 HasMoveOrder = false;
             }
 
-            if (!autoHunt)
-            {
-                Self.Play("Idle");
-                return;
-            }
-
-            if (Target == null || Target.IsDead) Target = FindNearestMonster();
+            // AUTO 를 꺼도 지금 싸우던 몬스터는 끝까지 잡는다. 새 대상은 AUTO 일 때만 찾는다
+            if (Target == null || Target.IsDead) Target = autoHunt ? FindNearestMonster() : null;
             if (Target == null)
             {
-                Self.Play("Idle");
+                if (!Self.InAttackCycle) Self.Play("Idle");
                 return;
             }
 

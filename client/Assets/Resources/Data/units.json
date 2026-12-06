@@ -23,7 +23,7 @@
   "monsters": [
     {
       "id": "goblin",
-      "displayName": "Goblin",
+      "displayName": "고블린",
       "maxHp": 100,
       "hpRegen": 0,
       "attack": 5,
