@@ -26,8 +26,6 @@ namespace Rpg.View
         static readonly Color ButtonColor = new Color(0.22f, 0.22f, 0.26f, 0.95f);
         static readonly Color EquipSlotColor = new Color(0.45f, 0.6f, 1f, 0.15f);
 
-        static InventoryUI instance;
-
         PlayerInventory inventory;
         Font font;
         RectTransform bagButton, panel;
@@ -45,18 +43,8 @@ namespace Rpg.View
             public Text label, count;
         }
 
-        /// <summary>이 화면 좌표가 가방 UI 위인지 (그 자리를 눌러도 캐릭터가 움직이지 않게).</summary>
-        public static bool IsScreenPointOverUI(Vector2 screenPos)
-        {
-            if (instance == null) return false;
-            if (RectTransformUtility.RectangleContainsScreenPoint(instance.bagButton, screenPos)) return true;
-            return instance.panel.gameObject.activeSelf &&
-                   RectTransformUtility.RectangleContainsScreenPoint(instance.panel, screenPos);
-        }
-
         void Awake()
         {
-            instance = this;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             EnsureEventSystem();
             BuildCanvas();
@@ -77,7 +65,8 @@ namespace Rpg.View
         void OnDestroy()
         {
             if (inventory != null) inventory.Changed -= Refresh;
-            if (instance == this) instance = null;
+            UiBlockers.Unregister(bagButton);
+            UiBlockers.Unregister(panel);
         }
 
         /// <summary>버튼을 누르려면 EventSystem 이 있어야 한다. 이 프로젝트는 새 Input System 만 쓰므로 그 입력 모듈로.</summary>
@@ -180,6 +169,9 @@ namespace Rpg.View
             actionButton = action.gameObject;
 
             panel.gameObject.SetActive(false);
+            // 이 영역을 누르면 바닥 터치 이동 안 함
+            UiBlockers.Register(bagButton);
+            UiBlockers.Register(panel);
         }
 
         // ---------- 동작 ----------

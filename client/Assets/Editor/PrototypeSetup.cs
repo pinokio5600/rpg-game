@@ -436,6 +436,8 @@ namespace Rpg.EditorTools
             new GameObject("CombatUI").AddComponent<CombatUI>();
             // 가방 (버튼 + 창)
             new GameObject("InventoryUI").AddComponent<InventoryUI>();
+            // 자동사냥 버튼 (가방 왼쪽)
+            new GameObject("AutoHuntButton").AddComponent<AutoHuntButton>();
 
             var hud = new GameObject("DebugHud").AddComponent<DebugHud>();
             hud.player = player.GetComponent<PlayerAutoHunt>();
