@@ -130,7 +130,9 @@
   - `Scripts/Battle/`: Unit(공통), PlayerAutoHunt(자동사냥), MonsterAI(맞으면 반격), MonsterSpawner(리스폰)
   - `Scripts/View/`: QuarterViewCamera, DebugHud(임시 HP·처치 수·AUTO 버튼)
   - `Editor/PrototypeSetup.cs`: 메뉴 **RPG > 프로토타입 세팅** 한 번으로 Humanoid 설정·Animator·프리팹·씬(`Scenes/Prototype.unity`) 생성
-  - 이동은 NavMesh 없이 직선 이동 (평지 프로토타입). NavMesh는 장애물 생길 때 추가
+  - 이동은 NavMesh(AI Navigation 2.0): 게임 시작 때 `NavMeshBakeOnStart`가 바닥+장애물 충돌체로 지도를 굽고, `Unit`이 NavMeshAgent로 길을 찾음 (지도 없으면 직선 이동)
+  - 환경 팩(Polytope) 프리팹엔 충돌체가 없어 세팅 메뉴가 원기둥 충돌체를 붙임: 나무는 줄기만, 바위·덤불은 전체. 풀·꽃은 통과
+  - 처치 수는 `Unit.AnyDied(죽은 쪽, 때린 쪽)` 정적 이벤트로 셈 (경험치도 여기에 붙일 예정)
 - [ ] **다음**: Unity에서 메뉴 실행 → 플레이로 동작 확인 (모델 방향·크기·애니메이션 확인)
 
 ## 한 달 계획 (프로토타입 이후)

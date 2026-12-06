@@ -21,3 +21,7 @@
 *.mat text eol=lf
 *.controller text eol=lf
 *.anim text eol=lf
+
+# 바이너리 에셋 (위의 *.asset 텍스트 규칙보다 뒤에 둬야 덮어씀)
+**/Terrain/*.asset filter=lfs diff=lfs merge=lfs -text
+*.unitypackage filter=lfs diff=lfs merge=lfs -text

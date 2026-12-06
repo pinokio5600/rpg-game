@@ -6,7 +6,7 @@ namespace Rpg.View
     public class QuarterViewCamera : MonoBehaviour
     {
         public Transform target;
-        public float distance = 20f;
+        public float distance = 15f;
         [Range(20f, 80f)] public float pitch = 45f; // 내려다보는 각도
         public float yaw = 45f;                    // 수평 방향
         public float followSpeed = 8f;

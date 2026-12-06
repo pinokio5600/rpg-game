@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Rpg.Data;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Rpg.Battle
 {
@@ -9,6 +10,7 @@ namespace Rpg.Battle
     /// 캐릭터·몬스터 공통: HP, 이동, 공격, 피격, 사망, 애니메이션 재생.
     /// 무엇을 할지는 PlayerAutoHunt / MonsterAI 가 정하고, 이 클래스는 실제로 하는 일만 맡는다.
     /// Animator 상태 이름: Idle, Move, Attack, Hit, Die
+    /// 이동은 NavMeshAgent 로 길을 찾아 장애물(나무·바위)을 돌아간다. 길찾기 지도가 없으면 직선 이동.
     /// </summary>
     public class Unit : MonoBehaviour
     {
@@ -30,6 +32,8 @@ namespace Rpg.Battle
         public float AttackSpeed => Mathf.Max(0.1f, (Stats.attackSpeed > 0f ? Stats.attackSpeed : 1f) * AttackSpeedBonus);
 
         public event Action<Unit> Died;
+        /// <summary>어떤 유닛이든 죽으면 (죽은 쪽, 마지막으로 때린 쪽). 처치 수·경험치 계산용.</summary>
+        public static event Action<Unit, Unit> AnyDied;
         public event Action<Unit, Unit, float> Damaged; // (맞은 쪽, 때린 쪽, 피해)
 
         Animator animator;
@@ -37,6 +41,11 @@ namespace Rpg.Battle
         float lockUntil;
         float nextAttackTime;
         Coroutine attackRoutine;
+        NavMeshAgent agent;
+        int lastMoveFrame = -1;
+        Vector3 lastDestination = new Vector3(float.NaN, 0f, 0f);
+
+        bool AgentReady => agent != null && agent.enabled && agent.isOnNavMesh;
 
         public void Init(UnitStats stats)
         {
@@ -44,7 +53,42 @@ namespace Rpg.Battle
             Hp = stats.maxHp;
             animator = GetComponentInChildren<Animator>();
             if (animator != null) animator.applyRootMotion = false; // 이동은 코드가 맡는다
+            SetupAgent();
             Play("Idle", true);
+        }
+
+        void SetupAgent()
+        {
+            // 길찾기 지도 위의 가장 가까운 곳으로 옮긴 뒤 에이전트를 붙인다 (지도 밖에서 붙이면 경고가 난다)
+            if (!NavMesh.SamplePosition(transform.position, out var hit, 5f, NavMesh.AllAreas)) return;
+            transform.position = hit.position;
+            agent = GetComponent<NavMeshAgent>();
+            if (agent == null) agent = gameObject.AddComponent<NavMeshAgent>();
+            agent.enabled = true;
+            agent.Warp(hit.position);
+            agent.speed = Stats.moveSpeed;
+            agent.acceleration = 60f;
+            agent.angularSpeed = 0f;
+            agent.updateRotation = false; // 몸 돌리기는 FaceTowards 가 맡는다
+            agent.autoBraking = false;
+            agent.stoppingDistance = 0f;
+            agent.radius = Mathf.Clamp(Stats.height * 0.22f, 0.25f, 0.5f);
+            agent.height = Stats.height;
+            agent.baseOffset = 0f;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            // 숫자가 작을수록 우선 (몬스터가 플레이어를 밀지 못하게)
+            agent.avoidancePriority = GetComponent<PlayerAutoHunt>() != null ? 10 : 50;
+        }
+
+        void LateUpdate()
+        {
+            // 이번 프레임에 이동 명령이 없었으면 그 자리에 선다
+            if (AgentReady && lastMoveFrame != Time.frameCount && agent.hasPath)
+            {
+                agent.ResetPath();
+                agent.velocity = Vector3.zero;
+                lastDestination.x = float.NaN;
+            }
         }
 
         void Update()
@@ -84,9 +128,26 @@ namespace Rpg.Battle
 
         public void MoveTowards(Vector3 point)
         {
-            point.y = transform.position.y;
-            FaceTowards(point);
-            transform.position = Vector3.MoveTowards(transform.position, point, Stats.moveSpeed * Time.deltaTime);
+            lastMoveFrame = Time.frameCount;
+            if (AgentReady)
+            {
+                agent.speed = Stats.moveSpeed;
+                // 목적지가 거의 그대로면 길을 다시 계산하지 않는다
+                if (float.IsNaN(lastDestination.x) || (lastDestination - point).sqrMagnitude > 0.04f)
+                {
+                    agent.SetDestination(point);
+                    lastDestination = point;
+                }
+                // 길이 꺾이는 다음 지점을 바라본다
+                var next = agent.hasPath ? agent.steeringTarget : point;
+                FaceTowards(next);
+            }
+            else
+            {
+                point.y = transform.position.y;
+                FaceTowards(point);
+                transform.position = Vector3.MoveTowards(transform.position, point, Stats.moveSpeed * Time.deltaTime);
+            }
             Play("Move");
         }
 
@@ -127,7 +188,7 @@ namespace Rpg.Battle
             Damaged?.Invoke(this, from, amount);
             if (Hp <= 0f)
             {
-                Die();
+                Die(from);
                 return;
             }
             if (!Stats.playHitReaction) return; // 피해만 받고 하던 행동 계속
@@ -142,13 +203,16 @@ namespace Rpg.Battle
             lockUntil = Time.time + HitLockSeconds;
         }
 
-        void Die()
+        void Die(Unit killer)
         {
             if (attackRoutine != null) StopCoroutine(attackRoutine);
             attackRoutine = null;
             lockUntil = float.MaxValue;
             Play("Die", true);
+            // 시체가 길을 막지 않게
+            if (agent != null) agent.enabled = false;
             Died?.Invoke(this);
+            AnyDied?.Invoke(this, killer);
         }
     }
 }

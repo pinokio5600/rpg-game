@@ -13,15 +13,22 @@ namespace Rpg.Battle
         public Unit Target { get; private set; }
         public int Kills { get; private set; }
 
-        void Awake()
+        void Awake() => Self = GetComponent<Unit>();
+
+        // 길찾기 지도가 만들어진 뒤(Awake 이후)에 초기화한다
+        void Start() => Self.Init(GameData.Load().player);
+
+        void OnEnable() => Unit.AnyDied += OnAnyDied;
+        void OnDisable() => Unit.AnyDied -= OnAnyDied;
+
+        void OnAnyDied(Unit dead, Unit killer)
         {
-            Self = GetComponent<Unit>();
-            Self.Init(GameData.Load().player);
+            if (killer == Self && dead != Self) Kills++;
         }
 
         void Update()
         {
-            if (Self.IsDead || Self.IsBusy) return;
+            if (Self.Stats == null || Self.IsDead || Self.IsBusy) return;
 
             if (!autoHunt)
             {
@@ -62,14 +69,7 @@ namespace Rpg.Battle
                     best = m.Self;
                 }
             }
-            if (best != null) best.Died += OnTargetDied;
             return best;
-        }
-
-        void OnTargetDied(Unit u)
-        {
-            u.Died -= OnTargetDied;
-            Kills++;
         }
     }
 }

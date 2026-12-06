@@ -49,7 +49,7 @@
   "spawn": {
     "monsterId": "goblin",
     "count": 5,
-    "radius": 12,
+    "radius": 10,
     "minDistanceFromPlayer": 4,
     "corpseSeconds": 3
   }
