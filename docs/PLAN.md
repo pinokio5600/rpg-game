@@ -6,7 +6,7 @@
 - **장르**: 자동사냥 성장형 RPG (리니지M 같은 느낌, 단 독자적인 게임)
 - **플랫폼**: 모바일 전용 (Android, iOS 동시 출시)
 - **시점**: 3D 쿼터뷰, 고정 카메라
-- **그래픽 스타일**: 스타일라이즈드 판타지 (사실적인 그래픽 X)
+- **그래픽 스타일**: 반실사 판타지 (리니지풍. 사실적인 비율·재질, 차분한 색. 만화·애니메이션풍 X). 2026-12-10에 스타일라이즈드에서 변경
 - **구조**: 혼자 하는 성장형 + 데이터는 서버 저장. 실시간 멀티플레이는 나중 단계.
 
 ## 확정된 결정 사항
@@ -20,11 +20,21 @@
   - 이유: Tripo는 캐릭터를 한 덩어리로 만들어서 부위별 교체(모듈식)에 맞지 않음
   - 주의: 시스템 구조만 참고, 리니지M의 변신 이름·디자인·아트는 쓰지 않음
 - **기본 캐릭터**: 기본 옷 차림의 초보 모험가 (완전 맨몸 X)
+- **종족** (2026-12-10 결정): 종족마다 **남녀** 모델 (스켈레톤은 예외: 남녀 구분 없음). 종족은 계속 추가하므로 데이터(units.json `races`)와 모델만 넣으면 늘어나게 만든다
+  - 종족 = 기본 외형, 변신 = 잠시 모델 교체 (변신 구조는 그대로)
+  - **인간**: 무난한 능력치. 기존 "초보 모험가"가 인간의 기본 외형이 됨
+  - **스켈레톤**: 시작은 약함. 겉모습은 **옷 없이 뼈만** 있는 해골, **남녀 구분 없이 모델 1개** (가는 뼈는 Tripo에서 깨지기 쉬우니 굵은 뼈로). 특정 몬스터(네임드·필드 보스 등)가 **뼈**를 드랍하고, 뼈를 갈아 끼워서 강해짐 (스켈레톤 전용 성장)
+    - 정할 것: 뼈 부위(칸) 수, 뼈를 바꾸면 겉모습도 바뀌는지, 인간이 주운 뼈는 어떻게 할지
+  - **뱀파이어**: 보류 (설정 정리 중)
+  - 스토리는 구상 중
 
 ## 컨셉 이미지 (art/concept/)
 | 파일 | 용도 | 상태 |
 |---|---|---|
-| `character/adventurer_s22.png` | 기본 모험가 | **확정**, 3D 변환 완료 (`art/models/character/`) |
+| `character/human_male_s44.png` | 인간 남자 (반실사) | **후보 1순위**. 얼굴이 가장 마음에 듦. 흰 리넨 튜닉 + 갈색 어깨 + 가죽 벨트 |
+| `character/human_female_s44.png` | 인간 여자 (반실사) | **후보 1순위**. 남자 s44와 같은 복장 계열이라 짝이 맞음 |
+| `character/skeleton_s66.png` | 스켈레톤 (반실사, 남녀 공용) | **후보 1순위**. 오래되어 누렇게 바랜 뼈. 원본(`skeleton_pc` seed 66)은 배경이 검어서 → 밝기로 뼈만 분리해 인간 후보와 같은 회색 배경에 합성 → 전체를 약하게 덧그려(`inpaint.py --soft --denoise 0.4`, seed 3) 조명·가장자리 정리. 팔뚝·정강이·손가락이 가늘어 Tripo에서 깨질 수 있음 |
+| `character/adventurer_s22.png` | 기본 모험가 (만화풍, 이전) | 3D 변환 완료 (`art/models/character/`). 반실사 인간으로 교체 예정 |
 | `transform/knight_s22.png` | 기사 변신 형태 | 후보 (망토 없음, Tripo에 가장 적합) |
 | `transform/knight_s44_face.png` | 기사 변신 형태 | 후보 (얼굴 보임, 망토 있어서 재생성 필요) |
 | `boss/fallen_knight_s202.png` | 타락한 기사 보스 | 후보 (다크 판타지, A포즈 아님) |
@@ -34,8 +44,9 @@
 | `monster/goblin_s44.png`, `goblin_s33.png` | 고블린 (초기안) | 탈락: 근육질 성인 체형이라 사람 같음 |
 | `monster/skeleton_s44.png` | 해골 전사 | 후보 (갑옷·천으로 몸이 덮임. 맨뼈 해골은 가는 뼈 때문에 3D 변환에서 깨지기 쉬움) |
 
-알려진 문제: 모험가는 만화풍, 기사는 광택 있는 3D 렌더 풍으로 **화풍이 다름**.
-캐릭터·몬스터를 늘릴 때 화풍 통일 작업(LoRA 학습 등)이 필요함.
+알려진 문제: 모험가는 만화풍, 기사는 광택 있는 3D 렌더 풍으로 **화풍이 다름**. 반실사로 바꾸면서 모두 다시 만든다.
+화풍 통일: 반실사 기준 캐릭터 1명이 확정되면 그 그림을 기준으로 IP-Adapter 또는 LoRA로 나머지를 맞춘다.
+새 프리셋: `human_male`, `human_female`, `skeleton_pc` (`generate.py`)
 
 ## 기술 스택
 - **엔진**: Unity 6 (LTS), C#
@@ -67,7 +78,7 @@
   ```
 
 ### 생성 스크립트 (tools/comfyui/)
-- `generate.py`: ComfyUI API로 생성. 프리셋(`adventurer`, `knight`)과 시드 지정
+- `generate.py`: ComfyUI API로 생성. 프리셋(종족 `human_male`·`human_female`·`skeleton_pc`, 이전 `adventurer`·`knight`·`goblin`·`skeleton`)과 시드 지정. 공통 문구가 반실사풍 + 만화풍 금지
   ```
   python tools/comfyui/generate.py adventurer --seeds 11 22 33 44
   ```
@@ -75,7 +86,7 @@
   ```
   C:\workspace\ComfyUI\python_embeded\python.exe tools/comfyui/draw_pose.py C:\workspace\ComfyUI\ComfyUI\input\pose_apose_front.png
   ```
-- `inpaint.py`: 이미지 일부(타원 영역)만 다시 그리기. 컨셉 이미지의 일부만 고칠 때 사용 (ComfyUI 내장 Python으로 실행)
+- `inpaint.py`: 이미지 일부(타원 영역)만 다시 그리기. `--soft --denoise 0.8`이면 원본을 지우지 않고 덧그림(머리 크기·손 위치 유지, 재질만 바꿀 때). 기본 방식(지우고 새로 그림)은 작은 영역에서 머리가 사라지는 일이 잦음. `--tag`로 결과 이름 지정. 컨셉 이미지의 일부만 고칠 때 사용 (ComfyUI 내장 Python으로 실행)
   ```
   C:\workspace\ComfyUI\python_embeded\python.exe tools/comfyui/inpaint.py art/concept/monster/goblin_s707.png --box 270 600 500 890 --prompt "..." --seeds 1 2 3 4
   ```

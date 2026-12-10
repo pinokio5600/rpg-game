@@ -24,22 +24,66 @@ CONTROLNET = "openpose_sdxl_xinsir.safetensors"
 POSE_IMAGE = "pose_apose_front.png"
 
 # 모든 캐릭터 공통: 정면, A포즈, 맨손, 단색 배경 (Tripo 변환 + Mixamo 리깅용)
+# 화풍: 반실사 (사실적인 비율·재질, 차분한 색). 만화·애니메이션풍은 네거티브로 막는다.
 COMMON_TAIL = (
     "empty hands, open hands, unarmed, no weapon, "
     "front view, facing the viewer, A-pose, symmetrical, "
-    "plain light gray background, clean silhouette, hand-painted textures, mobile MMORPG character art"
+    "photorealistic, realistic proportions, realistic anatomy, detailed skin texture, skin pores, "
+    "gritty, rough handmade medieval fabric, dirt and wear, muted desaturated colors, "
+    "dark medieval fantasy, realistic 3D game character model, unreal engine 5 render, high detail, "
+    "plain flat light gray seamless studio background, evenly lit, clean silhouette, soft studio lighting"
 )
 COMMON_NEGATIVE = (
+    "cartoon, anime, manga, pixar, disney, chibi, toon, stylized, big eyes, cute, "
+    "painting, oil painting, painterly, brush strokes, canvas texture, illustration, sketch, vignette, "
+    "dark background, grunge background, smooth skin, airbrushed, doll, glossy plastic, oversaturated, "
+    "modern clothing, buttons, jeans, cowboy, "
     "sword, shield, weapon, spear, axe, bow, holding object, cape, cloak, flowing cloth, "
     "photo, cropped, out of frame, multiple characters, side view, back view, three-quarter view, "
     "busy background, text, watermark, extra limbs, extra arms, deformed hands"
 )
 
 PRESETS = {
+    # ── 종족 (남녀) ── 시작 복장은 초보 차림. 망토·후드·긴 코트 금지
+    "human_male": {
+        "prompt": (
+            "full body 3D character model of a human man in his late twenties, medieval peasant turned adventurer, "
+            "short messy dark brown hair, weathered rugged face, stubble, face visible, "
+            "coarse undyed linen tunic, padded brown gambeson vest, rough leather belt with small pouch, "
+            "wool trousers wrapped with cloth leg wraps, worn leather boots, leather bracers, "
+        ),
+        "negative": "hood, scarf, armor, plate armor, helmet, hat, beard",
+    },
+    "human_female": {
+        "prompt": (
+            "full body 3D character model of a human woman in her twenties, medieval peasant turned adventurer, "
+            "dark brown hair tied back in a low braid, weathered natural face, face visible, "
+            "coarse undyed linen tunic, padded brown gambeson vest, rough leather belt with small pouch, "
+            "wool trousers wrapped with cloth leg wraps, worn leather boots, leather bracers, "
+        ),
+        "negative": "hood, scarf, armor, plate armor, helmet, hat, revealing clothes, cleavage, skirt",
+    },
+    # 스켈레톤은 시작이 약함: 낡은 천 조각만. 가는 맨뼈는 Tripo에서 깨지므로 굵은 뼈 + 천으로 덮음
+    # 스켈레톤 (종족): 남녀 구분 없음. 옷 없이 뼈만. 가는 뼈는 Tripo에서 깨지므로 굵은 뼈
+    "skeleton_pc": {
+        "prompt": (
+            "full body 3D character model of an undead skeleton, bare bones only, no clothes, "
+            "thick sturdy heavy bones, broad ribcage, "
+            "(ancient weathered bones:1.4), (yellowed brownish stained bone:1.3), "
+            "(deep cracks, chipped and broken edges:1.2), dirt and grime in the crevices, rough porous bone surface, "
+            "dark empty eye sockets, "
+        ),
+        "negative": (
+            "clean bone, white bone, smooth, polished, plastic, toy, museum model, medical, anatomy model, "
+            "cloth, rags, clothes, robe, armor, helmet, belt, boots, "
+            "flesh, skin, muscles, zombie, wings, horns, blue, glow"
+        ),
+    },
+    # ── 이전 프리셋 (만화풍 시절 것, 참고용) ──
     # 기본 캐릭터 (확정: seed 22)
     "adventurer": {
         "prompt": (
-            "full body character concept art of a young male adventurer, stylized 3D game character, "
+            "full body character concept art of a young male adventurer, "
             "classic medieval fantasy, beginner traveler, short brown hair, face visible, determined expression, "
             "simple off-white linen shirt, brown leather vest, leather belt with small pouch, "
             "dark brown trousers, leather boots, fingerless leather gloves, muted earthy colors, "
@@ -49,7 +93,7 @@ PRESETS = {
     # 변신 형태 후보 (추천: seed 22)
     "knight": {
         "prompt": (
-            "full body character concept art of a male knight, stylized 3D game character, "
+            "full body character concept art of a male knight, "
             "classic medieval high fantasy, noble royal knight, polished steel plate armor, "
             "gold trim, deep crimson tabard, closed great helm, "
         ),
@@ -58,7 +102,7 @@ PRESETS = {
     # 첫 몬스터 후보 (사람형: Mixamo 모션 재사용)
     "goblin": {
         "prompt": (
-            "full body character concept art of a feral goblin creature monster, stylized 3D game character, "
+            "full body character concept art of a feral goblin creature monster, "
             "classic medieval dark fantasy, bald hairless head, wrinkled mottled olive green skin, "
             "small short creature, hunched back, bent knees, short bowed legs, gaunt bony body, visible ribs, "
             "long thin arms reaching the knees, long bony fingers with claws, "
@@ -73,7 +117,7 @@ PRESETS = {
     },
     "skeleton": {
         "prompt": (
-            "full body character concept art of an undead skeleton warrior monster, stylized 3D game character, "
+            "full body character concept art of an undead skeleton warrior monster, "
             "classic medieval dark fantasy, humanoid skeleton, glowing red eye sockets, "
             "rusty dented iron chest plate, broken iron helmet, tattered short cloth skirt, bone arms and legs, "
             "weathered bone color, "

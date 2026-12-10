@@ -40,8 +40,10 @@ def make_masked_input(src, boxes, feather):
     return name
 
 
-def build(image_name, prompt, seed, prefix, denoise, negative=NEGATIVE):
-    return {
+def build(image_name, prompt, seed, prefix, denoise, negative=NEGATIVE, soft=False):
+    """soft=True: 마스크 안의 원본을 지우지 않고 그 위에 덧그린다 (denoise로 얼마나 바꿀지 조절).
+    원래 모양(머리 크기·손 위치)을 유지하면서 재질만 바꿀 때 쓴다."""
+    wf = {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": CHECKPOINT}},
         "2": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["1", 1]}},
         "3": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["1", 1]}},
@@ -59,6 +61,12 @@ def build(image_name, prompt, seed, prefix, denoise, negative=NEGATIVE):
                          "resize_source": False, "mask": ["4", 1]}},
         "9": {"class_type": "SaveImage", "inputs": {"images": ["8", 0], "filename_prefix": prefix}},
     }
+    if soft:
+        wf["5"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["4", 0], "vae": ["1", 2]}}
+        # LoadImage의 mask = 1 - 알파 → 투명(다시 그릴 곳)이 1
+        wf["11"] = {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["5", 0], "mask": ["4", 1]}}
+        wf["6"]["inputs"]["latent_image"] = ["11", 0]
+    return wf
 
 
 def main():
@@ -71,13 +79,16 @@ def main():
     ap.add_argument("--feather", type=int, default=3, help="마스크 경계 흐림(픽셀)")
     ap.add_argument("--denoise", type=float, default=1.0)
     ap.add_argument("--negative", default="", help="기본 금지어에 덧붙일 단어")
+    ap.add_argument("--soft", action="store_true",
+                    help="원본을 지우지 않고 덧그리기 (--denoise 0.6~0.85와 함께)")
+    ap.add_argument("--tag", default="fix", help="결과 파일 이름에 붙일 말")
     args = ap.parse_args()
 
     name = make_masked_input(args.image, args.box, args.feather)
     stem = os.path.splitext(os.path.basename(args.image))[0]
     for s in args.seeds:
         neg = NEGATIVE + (", " + args.negative if args.negative else "")
-        run(build(name, args.prompt, s, f"{stem}_fix_s{s}", args.denoise, neg))
+        run(build(name, args.prompt, s, f"{stem}_{args.tag}_s{s}", args.denoise, neg, args.soft))
 
 
 if __name__ == "__main__":
